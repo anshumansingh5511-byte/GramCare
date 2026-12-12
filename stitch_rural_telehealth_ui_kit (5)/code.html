@@ -1,0 +1,512 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GramCare Specialist Hub — Remote Doctor Case Review</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F766E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D6F8F2',
+        'on-primary-container': '#003733',
+        'surface': '#F8FAFC',
+        'on-surface': '#0F172A',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#0F172A',
+        'surface-muted': '#F1F5F9',
+        'on-surface-muted': '#334155',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'critical': '#DC2626',
+        'on-critical': '#FFFFFF',
+        'critical-container': '#FFEDEA',
+        'on-critical-container': '#93000B',
+        'high': '#EA580C',
+        'on-high': '#370E00',
+        'high-container': '#FFEDE7',
+        'on-high-container': '#7F2B00',
+        'warning': '#D97706',
+        'on-warning': '#2F1500',
+        'warning-container': '#FFEDE3',
+        'on-warning-container': '#6E3900',
+        'success': '#16A34A',
+        'on-success': '#002109',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#005320',
+        'slate': '#475569',
+        'on-slate': '#FFFFFF',
+        'slate-container': '#EAF1FF',
+        'on-slate-container': '#0D1C2E',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;family=Lato:wght@400;700&amp;family=Spline+Sans+Mono:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- LEFT SIDEBAR (280px): PRIORITY-SORTED TRIAGE QUEUE -->
+    <aside class="w-[280px] shrink-0 min-h-[1024px] bg-surface-card border-r border-outline-variant flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <!-- Brand Header -->
+      <div class="p-gutter-lg border-b border-outline-variant flex flex-col gap-gutter-xs">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-primary text-on-primary shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">medical_services</span>
+          </span>
+          <div class="min-w-0">
+            <h1 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">GramCare Specialist Hub</h1>
+            <p class="font-body text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Dr. Ananya Verma • Tele-ICU</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Summary Metrics -->
+      <div class="p-gutter-md border-b border-outline-variant grid grid-cols-2 gap-gutter-xs bg-surface">
+        <div class="bg-surface-card border border-outline-variant rounded-sm p-gutter-sm">
+          <p class="font-mono text-mono-md tabular-nums text-on-surface" data-design-text-token="mono-md">14 Waiting</p>
+          <p class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">All Villages</p>
+        </div>
+        <div class="bg-critical-container border border-critical rounded-sm p-gutter-sm">
+          <p class="font-mono text-mono-md tabular-nums text-on-critical-container" data-design-text-token="mono-md">3 Urgent</p>
+          <p class="font-label text-label-sm text-on-critical-container" data-design-text-token="label-sm">See First</p>
+        </div>
+        <div class="col-span-2 bg-surface-card border border-outline-variant rounded-sm px-gutter-sm py-gutter-xs flex items-center justify-between">
+          <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Works on 2G Signal</span>
+          <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">Low Data</span>
+        </div>
+      </div>
+
+      <!-- Queue Filter Tabs -->
+      <div class="p-gutter-sm border-b border-outline-variant grid grid-cols-3 gap-gutter-xs" role="tablist" aria-label="Queue filter tabs">
+        <button type="button" role="tab" aria-selected="true" data-qtab="priority" class="qtab-btn py-gutter-sm px-gutter-xs rounded-sm bg-primary text-on-primary font-label text-label-sm text-center">Urgent First</button>
+        <button type="button" role="tab" aria-selected="false" data-qtab="active" class="qtab-btn py-gutter-sm px-gutter-xs rounded-sm bg-surface-muted text-on-surface-muted font-label text-label-sm text-center">Active Calls</button>
+        <button type="button" role="tab" aria-selected="false" data-qtab="followup" class="qtab-btn py-gutter-sm px-gutter-xs rounded-sm bg-surface-muted text-on-surface-muted font-label text-label-sm text-center">Follow-Ups</button>
+      </div>
+
+      <!-- Patient List Sorted Strictly by Risk Level -->
+      <div class="flex-1 overflow-y-auto divide-y divide-outline-variant" role="list" aria-label="Priority-sorted patient queue">
+        <!-- Item 1: Urgent (Selected) -->
+        <button type="button" data-qitem="priority active" class="qitem-btn w-full text-left p-gutter-md bg-primary-container border-r-2 border-primary flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-critical text-on-critical font-label text-label-sm" data-design-text-token="label-sm">URGENT</span>
+            <span class="inline-flex items-center gap-gutter-xs text-primary font-label text-label-sm" title="Preferred: Voice Call">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">call</span>
+              <span>Voice</span>
+            </span>
+          </div>
+          <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Ramesh Kumar, 58M</p>
+          <p class="font-body text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Rampur • Worker Sunita</p>
+          <p class="font-mono text-mono-sm text-on-surface-muted tabular-nums" data-design-text-token="mono-sm">2m ago • Ready</p>
+        </button>
+
+        <!-- Item 2: Urgent -->
+        <button type="button" data-qitem="priority" class="qitem-btn w-full text-left p-gutter-md bg-surface-card hover:bg-surface-muted flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-critical text-on-critical font-label text-label-sm" data-design-text-token="label-sm">URGENT</span>
+            <span class="inline-flex items-center gap-gutter-xs text-on-surface-muted font-label text-label-sm" title="Preferred: Video Call">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">videocam</span>
+              <span>Video</span>
+            </span>
+          </div>
+          <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Suresh Yadav, 44M</p>
+          <p class="font-body text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Kishanpur • Worker Sunita</p>
+          <p class="font-mono text-mono-sm text-on-surface-muted tabular-nums" data-design-text-token="mono-sm">11m ago • Has Photo</p>
+        </button>
+
+        <!-- Item 3: High -->
+        <button type="button" data-qitem="priority followup" class="qitem-btn w-full text-left p-gutter-md bg-surface-card hover:bg-surface-muted flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-high-container text-on-high-container border border-high font-label text-label-sm" data-design-text-token="label-sm">HIGH</span>
+            <span class="inline-flex items-center gap-gutter-xs text-on-surface-muted font-label text-label-sm" title="Preferred: Message">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">forward_to_inbox</span>
+              <span>Message</span>
+            </span>
+          </div>
+          <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Meena Kumari, 29F</p>
+          <p class="font-body text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Rampur • Worker Rekha</p>
+          <p class="font-mono text-mono-sm text-on-surface-muted tabular-nums" data-design-text-token="mono-sm">24m ago • Ready</p>
+        </button>
+
+        <!-- Item 4: Medium -->
+        <button type="button" data-qitem="priority followup" class="qitem-btn w-full text-left p-gutter-md bg-surface-card hover:bg-surface-muted flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container border border-warning font-label text-label-sm" data-design-text-token="label-sm">MEDIUM</span>
+            <span class="inline-flex items-center gap-gutter-xs text-on-surface-muted font-label text-label-sm" title="Preferred: Message">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">forward_to_inbox</span>
+              <span>Message</span>
+            </span>
+          </div>
+          <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Kamla Devi, 63F</p>
+          <p class="font-body text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Bhimpur • Worker Meera</p>
+          <p class="font-mono text-mono-sm text-on-surface-muted tabular-nums" data-design-text-token="mono-sm">48m ago • Ready</p>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN SPLIT-PANE CASE REVIEW (CENTER + RIGHT) -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- TOP STICKY CASE BANNER -->
+      <header class="sticky top-0 z-20 bg-surface-card border-b border-outline-variant px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-lg flex-wrap">
+        <div class="flex items-center gap-gutter-md flex-wrap">
+          <div>
+            <div class="flex items-center gap-gutter-sm flex-wrap">
+              <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Ramesh Kumar, 58M</h2>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-critical text-on-critical font-label text-label-sm" data-design-text-token="label-sm">
+                <span class="material-symbols-outlined text-label-sm" aria-hidden="true">emergency</span>
+                <span>URGENT</span>
+              </span>
+              <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums" data-design-text-token="mono-sm">ID: GC-4092</span>
+            </div>
+            <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">
+              Rampur Village • Health Worker: Sunita Devi (+91 98260-44112)
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm flex-wrap">
+          <button type="button" class="inline-flex items-center gap-gutter-xs min-h-[44px] px-gutter-md rounded-md bg-surface-card text-on-surface border border-outline-variant font-label text-label-sm hover:bg-surface-muted">
+            <span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">videocam</span>
+            <span data-design-text-token="label-sm">Video Call</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-gutter-xs min-h-[44px] px-gutter-md rounded-md bg-primary text-on-primary font-label text-label-sm">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">call</span>
+            <span data-design-text-token="label-sm">Voice Call</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-gutter-xs min-h-[44px] px-gutter-md rounded-md bg-surface-card text-primary border border-primary font-label text-label-sm hover:bg-primary-container">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">forward_to_inbox</span>
+            <span data-design-text-token="label-sm">Send Message</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- SPLIT WORKSPACE GRID -->
+      <main class="flex-1 p-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+        <!-- CENTER PANE (7 cols): STRUCTURED CLINICAL PACKET -->
+        <section class="lg:col-span-7 flex flex-col gap-gutter-lg" aria-label="Structured Clinical Packet">
+
+          <!-- Structured Symptom Summary Card -->
+          <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">What&#39;s Wrong (Symptom Summary)</h3>
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">From Health Worker</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-gutter-sm">
+              <div class="p-gutter-sm rounded-sm bg-critical-container border border-critical">
+                <p class="font-label text-label-sm text-on-critical-container" data-design-text-token="label-sm">Main Problem</p>
+                <p class="font-title text-title-md text-on-critical-container" data-design-text-token="title-md">Strong Chest Pain</p>
+              </div>
+              <div class="p-gutter-sm rounded-sm bg-surface-muted border border-outline-variant">
+                <p class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Other Signs</p>
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Hard to Breathe</p>
+              </div>
+              <div class="p-gutter-sm rounded-sm bg-surface-muted border border-outline-variant">
+                <p class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Where It Hurts</p>
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Chest + Left Arm</p>
+              </div>
+              <div class="p-gutter-sm rounded-sm bg-surface-muted border border-outline-variant">
+                <p class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Started</p>
+                <p class="font-mono text-mono-md tabular-nums text-on-surface" data-design-text-token="mono-md">45 mins ago</p>
+              </div>
+              <div class="p-gutter-sm rounded-sm bg-surface-muted border border-outline-variant sm:col-span-2">
+                <p class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Extra Note</p>
+                <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Small healing scrape on forearm (no pus)</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Vitals Trend Strip -->
+          <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Health Checks</h3>
+              <span class="font-mono text-mono-sm text-on-critical-container" data-design-text-token="mono-sm">3 High/Low Values</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm">
+              <div class="p-gutter-md rounded-md bg-critical-container border border-critical flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-on-critical-container" data-design-text-token="label-sm">Blood Pressure</span>
+                <span class="font-mono text-headline-md tabular-nums text-on-critical-container" data-design-text-token="headline-md">164/98</span>
+                <span class="font-label text-label-sm text-on-critical-container" data-design-text-token="label-sm">▲ Very High</span>
+              </div>
+              <div class="p-gutter-md rounded-md bg-success-container border border-success flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-on-success-container" data-design-text-token="label-sm">Body Heat (°F)</span>
+                <span class="font-mono text-headline-md tabular-nums text-on-success-container" data-design-text-token="headline-md">98.8°</span>
+                <span class="font-label text-label-sm text-on-success-container" data-design-text-token="label-sm">Normal</span>
+              </div>
+              <div class="p-gutter-md rounded-md bg-critical-container border border-critical flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-on-critical-container" data-design-text-token="label-sm">Oxygen (%)</span>
+                <span class="font-mono text-headline-md tabular-nums text-on-critical-container" data-design-text-token="headline-md">91%</span>
+                <span class="font-label text-label-sm text-on-critical-container" data-design-text-token="label-sm">▼ Low Oxygen</span>
+              </div>
+              <div class="p-gutter-md rounded-md bg-critical-container border border-critical flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-on-critical-container" data-design-text-token="label-sm">Heart Rate</span>
+                <span class="font-mono text-headline-md tabular-nums text-on-critical-container" data-design-text-token="headline-md">108</span>
+                <span class="font-label text-label-sm text-on-critical-container" data-design-text-token="label-sm">▲ Too Fast</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Compressed Clinical Media Gallery + Voice Note -->
+          <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Photo &amp; Voice Message</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md items-start">
+              <!-- Media thumbnail -->
+              <div class="border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-gutter-sm">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCcDPsGl0k_1rDnToeETM8B6E_BUrHlKUgcSjhLI6To0BCMmGg2P--pL49zJAyGQ1ozco9fqI4Biq647vnSnssxaAtR1u-0rL8rXMkkYmPKdJ6SWe2AFujV4fjOZiigkmmNuKyVpShueEHJawZd9XIF-sdPYEWSQGsxY_60dgps2pHfAEvKa9FlT42KzYOxCorkjGgolpGsuHXM_yR6XXEwuuRpEuUF_U5gOgYHipO5riqU-lgEeeMo9Bm5" alt="Forearm wound capture from health worker" class="w-full h-36 object-cover rounded-sm">
+                <div class="flex items-center justify-between gap-gutter-xs">
+                  <span class="px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-mono text-mono-sm" data-design-text-token="mono-sm">Small Photo (42 KB)</span>
+                  <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">2G Ready</span>
+                </div>
+              </div>
+
+              <!-- Playable Voice Note + Translated Transcript -->
+              <div class="border border-outline-variant rounded-md p-gutter-md bg-surface flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <button type="button" id="hub-play-btn" class="inline-flex items-center gap-gutter-xs min-h-[44px] px-gutter-md rounded-md bg-primary text-on-primary font-label text-label-sm">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+                    <span id="hub-play-label" data-design-text-token="label-sm">Play Voice (0:18)</span>
+                  </button>
+                  <span class="font-mono text-mono-sm text-on-surface-muted" data-design-text-token="mono-sm">Hindi</span>
+                </div>
+                <div class="p-gutter-sm rounded-sm bg-surface-card border border-outline-variant">
+                  <p class="font-label text-label-sm text-primary mb-gutter-xs" data-design-text-token="label-sm">English Translation</p>
+                  <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+                    &#34;Ramesh felt sudden squeezing chest pain 45 minutes ago while walking. Sweating heavily, mild dizziness.&#34;
+                  </p>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Longitudinal Visit History Timeline -->
+          <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Past Visits</h3>
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-start gap-gutter-md p-gutter-sm rounded-sm bg-critical-container">
+                <span class="font-mono text-mono-sm text-on-critical-container tabular-nums shrink-0" data-design-text-token="mono-sm">Today 10:12</span>
+                <p class="font-body text-body-md text-on-critical-container" data-design-text-token="body-md">
+                  <strong>Chest Pain Check</strong> — BP 164/98, Oxygen 91% (Worker Sunita)
+                </p>
+              </div>
+              <div class="flex items-start gap-gutter-md p-gutter-sm rounded-sm bg-surface-muted">
+                <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums shrink-0" data-design-text-token="mono-sm">14 Nov 2026</span>
+                <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+                  <strong>BP Medicine Refill</strong> — Amlodipine 5mg continued (Rampur Clinic)
+                </p>
+              </div>
+              <div class="flex items-start gap-gutter-md p-gutter-sm rounded-sm bg-surface-muted">
+                <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums shrink-0" data-design-text-token="mono-sm">02 Oct 2026</span>
+                <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+                  <strong>Routine Checkup</strong> — BP 142/88, Sugar 118 mg/dL
+                </p>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- RIGHT PANE (5 cols): CLOSED-LOOP PRESCRIPTION & FOLLOW-UP CARD -->
+        <aside class="lg:col-span-5 bg-surface-card border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-lg" aria-label="Doctor&#39;s Plan and Medicine">
+          <div class="flex items-center justify-between gap-gutter-sm border-b border-outline-variant pb-gutter-md">
+            <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Doctor&#39;s Plan &amp; Medicine</h3>
+            <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">Low Data</span>
+          </div>
+
+          <!-- 1-Tap Medicine & Dosage Builder -->
+          <div class="flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Tap to Add Medicine</span>
+            <div class="flex flex-wrap gap-gutter-xs">
+              <button type="button" class="med-quick min-h-[40px] px-gutter-sm rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">+ Aspirin 325mg</button>
+              <button type="button" class="med-quick min-h-[40px] px-gutter-sm rounded-full bg-surface-muted text-on-surface border border-outline-variant font-label text-label-sm">+ Atorvastatin 40mg</button>
+              <button type="button" class="med-quick min-h-[40px] px-gutter-sm rounded-full bg-surface-muted text-on-surface border border-outline-variant font-label text-label-sm">+ Nitroglycerin SL</button>
+            </div>
+
+            <!-- Auto-generated Morning / Afternoon / Night Visual Icons -->
+            <div id="med-list" class="flex flex-col gap-gutter-sm mt-gutter-xs">
+              <div class="p-gutter-md rounded-md bg-surface border border-outline-variant flex items-center justify-between gap-gutter-sm">
+                <div>
+                  <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Aspirin 325mg (Chewable)</p>
+                  <p class="font-body text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Give 1 pill right away</p>
+                </div>
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="inline-flex flex-col items-center text-on-warning-container" title="Morning: 1">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">wb_sunny</span>
+                    <span class="font-mono text-mono-sm">1</span>
+                  </span>
+                  <span class="inline-flex flex-col items-center text-on-surface-muted" title="Afternoon: 0">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">light_mode</span>
+                    <span class="font-mono text-mono-sm">0</span>
+                  </span>
+                  <span class="inline-flex flex-col items-center text-on-surface-muted" title="Night: 0">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">bedtime</span>
+                    <span class="font-mono text-mono-sm">0</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Auto-generate Patient Audio Care Plan Toggle -->
+          <div class="p-gutter-md rounded-md bg-success-container border border-success flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-on-success-container" aria-hidden="true">record_voice_over</span>
+              <span class="font-label text-label-sm text-on-success-container" data-design-text-token="label-sm">
+                Make Hindi Voice Instructions for Patient
+              </span>
+            </div>
+            <button type="button" id="audio-toggle" role="switch" aria-checked="true" class="w-12 h-7 rounded-full bg-success p-1 flex items-center justify-end shrink-0" aria-label="Toggle local language audio care plan">
+              <span class="w-5 h-5 rounded-full bg-surface-card"></span>
+            </button>
+          </div>
+
+          <!-- Closed-Loop Referral Status Selector -->
+          <div class="flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Next Step for Patient</span>
+            <div class="grid grid-cols-1 gap-gutter-xs" role="radiogroup" aria-label="Referral status">
+              <button type="button" role="radio" aria-checked="false" class="ref-btn min-h-[44px] px-gutter-md rounded-md bg-surface text-on-surface border border-outline-variant text-left font-label text-label-sm flex items-center justify-between">
+                <span>Treat at Home &amp; Close</span>
+                <span class="material-symbols-outlined text-on-surface-muted" aria-hidden="true">check_circle</span>
+              </button>
+              <button type="button" role="radio" aria-checked="false" class="ref-btn min-h-[44px] px-gutter-md rounded-md bg-surface text-on-surface border border-outline-variant text-left font-label text-label-sm flex items-center justify-between">
+                <span>Check Again in 3 Days</span>
+                <span class="material-symbols-outlined text-on-surface-muted" aria-hidden="true">event</span>
+              </button>
+              <button type="button" role="radio" aria-checked="true" class="ref-btn min-h-[44px] px-gutter-md rounded-md bg-critical-container text-on-critical-container border border-critical text-left font-label text-label-sm flex items-center justify-between">
+                <span>Send to District Hospital Now</span>
+                <span class="material-symbols-outlined text-on-critical-container" aria-hidden="true">local_hospital</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Mandatory CHW Feedback Field -->
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="chw-feedback" class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">
+              Instructions for Health Worker (Sunita)
+            </label>
+            <textarea id="chw-feedback" rows="3" class="w-full rounded-md border border-outline-variant bg-surface text-on-surface font-body text-body-md p-gutter-sm focus:border-primary focus:ring-primary">Give chewable Aspirin 325mg right away. Keep patient seated; call 108 ambulance to District Hospital immediately.</textarea>
+          </div>
+
+          <!-- Primary CTA Button -->
+          <button type="button" id="send-plan-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm w-full min-h-[52px] px-gutter-lg py-gutter-md rounded-md bg-primary text-on-primary font-label text-label-lg">
+            <span class="material-symbols-outlined" aria-hidden="true">send</span>
+            <span id="send-plan-label" data-design-text-token="label-lg">Send Plan to Health Worker</span>
+          </button>
+        </aside>
+
+      </main>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const qtabs = document.querySelectorAll('.qtab-btn');
+      const qitems = document.querySelectorAll('.qitem-btn');
+      qtabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          const target = tab.getAttribute('data-qtab');
+          qtabs.forEach(t => {
+            const active = t === tab;
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+            t.className = active
+              ? 'qtab-btn py-gutter-sm px-gutter-xs rounded-sm bg-primary text-on-primary font-label text-label-sm text-center'
+              : 'qtab-btn py-gutter-sm px-gutter-xs rounded-sm bg-surface-muted text-on-surface-muted font-label text-label-sm text-center';
+          });
+          qitems.forEach(item => {
+            const tags = item.getAttribute('data-qitem') || '';
+            item.hidden = !tags.split(' ').includes(target);
+          });
+        });
+      });
+
+      const refBtns = document.querySelectorAll('.ref-btn');
+      refBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          refBtns.forEach(b => {
+            b.setAttribute('aria-checked', 'false');
+            b.className = 'ref-btn min-h-[44px] px-gutter-md rounded-md bg-surface text-on-surface border border-outline-variant text-left font-label text-label-sm flex items-center justify-between';
+          });
+          btn.setAttribute('aria-checked', 'true');
+          const isEscalate = btn.textContent.includes('Escalate');
+          btn.className = isEscalate
+            ? 'ref-btn min-h-[44px] px-gutter-md rounded-md bg-critical-container text-on-critical-container border border-critical text-left font-label text-label-sm flex items-center justify-between'
+            : 'ref-btn min-h-[44px] px-gutter-md rounded-md bg-primary-container text-on-primary-container border border-primary text-left font-label text-label-sm flex items-center justify-between';
+        });
+      });
+
+      const sendBtn = document.getElementById('send-plan-btn');
+      const sendLabel = document.getElementById('send-plan-label');
+      if (sendBtn && sendLabel) {
+        sendBtn.addEventListener('click', () => {
+          sendLabel.textContent = 'Sent • 380B GZIP Synced to CHW ✓';
+          sendBtn.classList.remove('bg-primary', 'text-on-primary');
+          sendBtn.classList.add('bg-success', 'text-on-success');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

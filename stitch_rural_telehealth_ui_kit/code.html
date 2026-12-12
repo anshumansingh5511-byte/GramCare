@@ -1,0 +1,240 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Client Login — GramCare / RuralLink</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F766E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D6F8F2',
+        'on-primary-container': '#003733',
+        'surface': '#F8FAFC',
+        'on-surface': '#0F172A',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#0F172A',
+        'surface-muted': '#F1F5F9',
+        'on-surface-muted': '#334155',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'critical': '#DC2626',
+        'on-critical': '#FFFFFF',
+        'critical-container': '#FFEDEA',
+        'on-critical-container': '#93000B',
+        'high': '#EA580C',
+        'on-high': '#370E00',
+        'high-container': '#FFEDE7',
+        'on-high-container': '#7F2B00',
+        'warning': '#D97706',
+        'on-warning': '#2F1500',
+        'warning-container': '#FFEDE3',
+        'on-warning-container': '#6E3900',
+        'success': '#16A34A',
+        'on-success': '#002109',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#005320',
+        'slate': '#475569',
+        'on-slate': '#FFFFFF',
+        'slate-container': '#EAF1FF',
+        'on-slate-container': '#0D1C2E',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;family=Lato:wght@400;700&amp;family=Spline+Sans+Mono:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[430px] mx-auto bg-surface flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- SIMPLE TOP STATUS BAR -->
+    <header class="bg-surface-card border-b border-outline-variant px-page-margin py-gutter-sm flex items-center justify-between gap-gutter-sm">
+      <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container border border-success" role="status">
+        <span class="material-symbols-outlined text-label-sm" aria-hidden="true">offline_pin</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Works Offline</span>
+      </span>
+
+      <button type="button" id="login-lang-btn" class="inline-flex items-center gap-gutter-xs min-h-[48px] px-gutter-md rounded-full bg-surface-muted text-on-surface border border-outline-variant font-label text-label-sm" aria-label="Switch language and listen">
+        <span id="login-lang-label" data-design-text-token="label-sm">EN / हिं</span>
+        <span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">volume_up</span>
+      </button>
+    </header>
+
+    <!-- MAIN LOGIN CONTENT -->
+    <main class="flex-1 px-page-margin py-gutter-xl flex flex-col justify-center gap-gutter-xl">
+
+      <!-- BRAND & PLAIN WELCOME -->
+      <section class="flex flex-col items-center text-center gap-gutter-sm">
+        <div class="w-16 h-16 rounded-lg bg-primary text-on-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">local_hospital</span>
+        </div>
+        <h1 class="font-headline text-headline-lg-mobile text-on-surface text-balance" data-design-text-token="headline-lg-mobile">
+          Welcome to GramCare
+        </h1>
+        <p class="font-body text-body-lg text-on-surface-muted text-pretty" data-design-text-token="body-lg">
+          Simple health care, even without internet.
+        </p>
+      </section>
+
+      <!-- LOGIN CARD -->
+      <section class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-lg">
+
+        <!-- WHO IS SIGNING IN? -->
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Who are you?</span>
+          <div class="grid grid-cols-2 gap-gutter-sm" role="group" aria-label="Select user role">
+            <button type="button" data-role="chw" aria-pressed="true" class="role-tab min-h-[48px] px-gutter-md rounded-md bg-primary text-on-primary font-label text-label-lg flex items-center justify-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">badge</span>
+              <span data-design-text-token="label-lg">Health Worker</span>
+            </button>
+            <button type="button" data-role="patient" aria-pressed="false" class="role-tab min-h-[48px] px-gutter-md rounded-md bg-surface-muted text-on-surface border border-outline-variant font-label text-label-lg flex items-center justify-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
+              <span data-design-text-token="label-lg">Patient</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- PHONE OR WORKER ID -->
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="phone-input" id="phone-label" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">
+            Mobile Number or Worker ID
+          </label>
+          <input id="phone-input" type="tel" value="98260 44112" placeholder="Enter 10-digit mobile number" class="w-full min-h-[52px] px-gutter-md rounded-md border border-outline bg-surface text-on-surface font-mono text-mono-md tabular-nums focus:border-primary focus:ring-primary">
+        </div>
+
+        <!-- 4-DIGIT PIN -->
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <label for="pin-input" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">
+              4-Digit PIN
+            </label>
+            <span class="font-body text-body-md text-primary" data-design-text-token="body-md">Forgot PIN?</span>
+          </div>
+          <input id="pin-input" type="password" inputmode="numeric" maxlength="4" value="1234" placeholder="••••" class="w-full min-h-[52px] px-gutter-md rounded-md border border-outline bg-surface text-on-surface font-mono text-headline-md tracking-widest focus:border-primary focus:ring-primary">
+        </div>
+
+        <!-- PRIMARY SIGN IN BUTTON -->
+        <a href="../frontline-queue/FrontlineHomeQueue.html" id="signin-cta" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm w-full min-h-[52px] px-gutter-lg py-gutter-md rounded-md bg-primary text-on-primary font-label text-label-lg">
+          <span class="material-symbols-outlined" aria-hidden="true">login</span>
+          <span data-design-text-token="label-lg">Sign In</span>
+        </a>
+
+        <!-- 1-TAP FINGERPRINT UNLOCK -->
+        <a href="../frontline-queue/FrontlineHomeQueue.html" class="inline-flex items-center justify-center gap-gutter-sm w-full min-h-[52px] px-gutter-lg py-gutter-md rounded-md bg-surface-card text-primary border border-primary font-label text-label-lg">
+          <span class="material-symbols-outlined" aria-hidden="true">fingerprint</span>
+          <span data-design-text-token="label-lg">Tap to Unlock with Fingerprint</span>
+        </a>
+
+      </section>
+
+      <!-- SIMPLE REASSURANCE FOOTER -->
+      <p class="text-center font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">
+        Your health records stay safe on this phone.
+      </p>
+
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      const roleTabs = document.querySelectorAll('.role-tab');
+      const phoneLabel = document.getElementById('phone-label');
+      const signinCta = document.getElementById('signin-cta');
+
+      roleTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          const isChw = tab.getAttribute('data-role') === 'chw';
+          roleTabs.forEach(t => {
+            const active = t === tab;
+            t.setAttribute('aria-pressed', active ? 'true' : 'false');
+            t.className = active
+              ? 'role-tab min-h-[48px] px-gutter-md rounded-md bg-primary text-on-primary font-label text-label-lg flex items-center justify-center gap-gutter-xs'
+              : 'role-tab min-h-[48px] px-gutter-md rounded-md bg-surface-muted text-on-surface border border-outline-variant font-label text-label-lg flex items-center justify-center gap-gutter-xs';
+          });
+          if (phoneLabel) {
+            phoneLabel.textContent = isChw ? 'Mobile Number or Worker ID' : 'Your Mobile Number';
+          }
+          if (signinCta) {
+            signinCta.setAttribute('href', isChw
+              ? '../frontline-queue/FrontlineHomeQueue.html'
+              : '../care-plan/PatientCarePlan.html');
+          }
+        });
+      });
+
+      const langBtn = document.getElementById('login-lang-btn');
+      const langLabel = document.getElementById('login-lang-label');
+      if (langBtn && langLabel) {
+        let hi = false;
+        langBtn.addEventListener('click', () => {
+          hi = !hi;
+          langLabel.textContent = hi ? 'हिं / EN' : 'EN / हिं';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,315 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patient Care Plan &amp; Follow-Up Card — GramCare / RuralLink</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F766E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D6F8F2',
+        'on-primary-container': '#003733',
+        'surface': '#F8FAFC',
+        'on-surface': '#0F172A',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#0F172A',
+        'surface-muted': '#F1F5F9',
+        'on-surface-muted': '#334155',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'critical': '#DC2626',
+        'on-critical': '#FFFFFF',
+        'critical-container': '#FFEDEA',
+        'on-critical-container': '#93000B',
+        'high': '#EA580C',
+        'on-high': '#370E00',
+        'high-container': '#FFEDE7',
+        'on-high-container': '#7F2B00',
+        'warning': '#D97706',
+        'on-warning': '#2F1500',
+        'warning-container': '#FFEDE3',
+        'on-warning-container': '#6E3900',
+        'success': '#16A34A',
+        'on-success': '#002109',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#005320',
+        'slate': '#475569',
+        'on-slate': '#FFFFFF',
+        'slate-container': '#EAF1FF',
+        'on-slate-container': '#0D1C2E',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;family=Lato:wght@400;700&amp;family=Spline+Sans+Mono:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[430px] mx-auto bg-surface flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- PERSISTENT GLOBAL HEADER -->
+    <header class="sticky top-0 z-30 bg-surface-card border-b border-outline-variant px-page-margin py-gutter-sm">
+      <div class="flex items-center justify-between gap-gutter-xs">
+        <div class="flex items-center gap-gutter-xs flex-wrap">
+          <span data-component-id="badge-network" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-slate text-on-slate">
+            <span class="material-symbols-outlined text-label-sm" aria-hidden="true">signal_cellular_alt_2_bar</span>
+            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">Slow Signal (2G)</span>
+          </span>
+          <span data-component-id="badge-outbox" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container border border-warning">
+            <span class="material-symbols-outlined text-label-sm" aria-hidden="true">sync_problem</span>
+            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">3 Saved • 1 Urgent</span>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-gutter-xs shrink-0">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-muted text-on-surface-muted" title="Battery Saver On">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">battery_saver</span>
+          </span>
+          <button type="button" class="inline-flex items-center gap-gutter-xs min-h-[48px] px-gutter-md rounded-full bg-surface-muted text-on-surface border border-outline-variant font-label text-label-sm" aria-label="Toggle language and read aloud">
+            <span data-design-text-token="label-sm">EN / हिं</span>
+            <span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">volume_up</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 px-page-margin pt-gutter-lg pb-24 flex flex-col gap-gutter-lg">
+
+      <!-- CARE PLAN HEADER + AUDIO PLAYBACK -->
+      <section class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div>
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container border border-success mb-gutter-xs">
+              <span class="material-symbols-outlined text-label-sm" aria-hidden="true">offline_pin</span>
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">Saved on Phone</span>
+            </span>
+            <h1 class="font-headline text-headline-lg-mobile text-on-surface text-balance" data-design-text-token="headline-lg-mobile">
+              Your Medicine Plan
+            </h1>
+            <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">
+              Meena Kumari, 29F • From Dr. Ananya Verma
+            </p>
+          </div>
+        </div>
+
+        <button type="button" id="play-audio-btn" class="inline-flex items-center justify-center gap-gutter-sm w-full min-h-[52px] px-gutter-lg py-gutter-md rounded-md bg-success text-on-success font-label text-label-lg">
+          <span class="material-symbols-outlined" aria-hidden="true">volume_up</span>
+          <span id="play-audio-label" data-design-text-token="label-lg">Listen to Instructions (Hindi)</span>
+        </button>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="w-full h-2.5 rounded-full bg-surface-muted overflow-hidden">
+            <div id="audio-progress" class="h-full w-1/3 bg-success rounded-full"></div>
+          </div>
+          <div class="flex items-center justify-between font-mono text-mono-sm text-on-surface-muted tabular-nums">
+            <span id="audio-time" data-design-text-token="mono-sm">0:14 / 0:42</span>
+            <span data-design-text-token="mono-sm">Hindi • Saved on Phone</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISUAL DOSAGE TIMELINE -->
+      <section class="flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">When to Take Medicine</h2>
+
+        <!-- Morning -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg flex items-center gap-gutter-md">
+          <div class="w-12 h-12 rounded-md bg-warning-container text-on-warning-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">wb_sunny</span>
+          </div>
+          <div class="flex-1">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Morning (7:00 AM)</h3>
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">1 Pill</span>
+            </div>
+            <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Take 1 pill after morning food.</p>
+          </div>
+        </article>
+
+        <!-- Afternoon -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg flex items-center gap-gutter-md">
+          <div class="w-12 h-12 rounded-md bg-high-container text-on-high-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">light_mode</span>
+          </div>
+          <div class="flex-1">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Afternoon (1:00 PM)</h3>
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">1 Packet</span>
+            </div>
+            <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Mix 1 ORS packet in clean water and drink slowly.</p>
+          </div>
+        </article>
+
+        <!-- Evening -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg flex items-center gap-gutter-md">
+          <div class="w-12 h-12 rounded-md bg-slate-container text-on-slate-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">bedtime</span>
+          </div>
+          <div class="flex-1">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Evening (8:00 PM)</h3>
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">1 Pill</span>
+            </div>
+            <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Take 1 pill with water before sleeping.</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- WARNING SIGNS RED CALLOUT BOX -->
+      <section class="bg-critical-container border border-critical rounded-md p-gutter-lg flex flex-col gap-gutter-md" role="alert">
+        <div class="flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-on-critical-container text-headline-md shrink-0" aria-hidden="true">emergency</span>
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-title text-title-md text-on-critical-container" data-design-text-token="title-md">Danger Signs — Come Back Fast</h2>
+            <p class="font-body text-body-md text-on-critical-container text-pretty" data-design-text-token="body-md">
+              Come back right away if you have high fever (&gt; 102°F), strong headache, or trouble breathing.
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-gutter-md text-on-critical-container font-label text-label-sm">
+          <span class="inline-flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">thermostat</span>
+            <span>High Fever</span>
+          </span>
+          <span class="inline-flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">pulmonology</span>
+            <span>Hard to Breathe</span>
+          </span>
+        </div>
+      </section>
+
+      <!-- CLOSED-LOOP FOLLOW-UP TRACKER STEPPER -->
+      <section class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Your Visit Progress</h2>
+
+        <div class="grid grid-cols-3 gap-gutter-xs text-center">
+          <div class="flex flex-col items-center gap-gutter-xs p-gutter-sm rounded-sm bg-success-container text-on-success-container">
+            <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Sent to Doctor ✓</span>
+          </div>
+          <div class="flex flex-col items-center gap-gutter-xs p-gutter-sm rounded-sm bg-success-container text-on-success-container">
+            <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Doctor Replied ✓</span>
+          </div>
+          <div class="flex flex-col items-center gap-gutter-xs p-gutter-sm rounded-sm bg-primary-container text-on-primary-container border border-primary">
+            <span class="material-symbols-outlined" aria-hidden="true">event</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Next Check: 3 Days</span>
+          </div>
+        </div>
+
+        <a href="../frontline-queue/FrontlineHomeQueue.html" class="inline-flex items-center justify-center gap-gutter-xs min-h-[48px] px-gutter-md rounded-md bg-surface-muted text-primary font-label text-label-lg">
+          <span class="material-symbols-outlined" aria-hidden="true">history</span>
+          <span data-design-text-token="label-lg">See Past Visits (3)</span>
+        </a>
+      </section>
+
+    </main>
+
+    <!-- BOTTOM NAVIGATION BAR -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-0 right-0 max-w-[430px] mx-auto z-30 bg-surface-card border-t border-outline-variant">
+      <div class="grid grid-cols-4">
+        <a href="../frontline-queue/FrontlineHomeQueue.html" class="flex flex-col items-center justify-center min-h-[56px] py-gutter-xs text-on-surface-muted hover:bg-surface-muted">
+          <span class="material-symbols-outlined" aria-hidden="true">patient_list</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Patients</span>
+        </a>
+        <a href="../offline-triage/GuidedOfflineTriage.html" class="flex flex-col items-center justify-center min-h-[56px] py-gutter-xs text-on-surface-muted hover:bg-surface-muted">
+          <span class="material-symbols-outlined" aria-hidden="true">add_box</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Add New</span>
+        </a>
+        <a href="../consult-room/AdaptiveConsultRoom.html" class="flex flex-col items-center justify-center min-h-[56px] py-gutter-xs text-on-surface-muted hover:bg-surface-muted">
+          <span class="material-symbols-outlined" aria-hidden="true">call</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Doctor Call</span>
+        </a>
+        <a href="../care-plan/PatientCarePlan.html" aria-current="page" class="flex flex-col items-center justify-center min-h-[56px] py-gutter-xs text-primary bg-primary-container">
+          <span class="material-symbols-outlined" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">medication</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Medicine</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      const playBtn = document.getElementById('play-audio-btn');
+      const playLabel = document.getElementById('play-audio-label');
+      const progress = document.getElementById('audio-progress');
+      const timeEl = document.getElementById('audio-time');
+      if (playBtn && playLabel && progress && timeEl) {
+        let playing = false;
+        playBtn.addEventListener('click', () => {
+          playing = !playing;
+          playLabel.textContent = playing
+            ? 'Pause Instructions (Hindi)'
+            : 'Listen to Instructions (Hindi)';
+          progress.style.width = playing ? '66%' : '33%';
+          timeEl.textContent = playing ? '0:28 / 0:42' : '0:14 / 0:42';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

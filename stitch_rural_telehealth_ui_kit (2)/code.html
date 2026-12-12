@@ -1,0 +1,379 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guided Offline Triage &amp; Structured Intake — GramCare / RuralLink</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F766E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D6F8F2',
+        'on-primary-container': '#003733',
+        'surface': '#F8FAFC',
+        'on-surface': '#0F172A',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#0F172A',
+        'surface-muted': '#F1F5F9',
+        'on-surface-muted': '#334155',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'critical': '#DC2626',
+        'on-critical': '#FFFFFF',
+        'critical-container': '#FFEDEA',
+        'on-critical-container': '#93000B',
+        'high': '#EA580C',
+        'on-high': '#370E00',
+        'high-container': '#FFEDE7',
+        'on-high-container': '#7F2B00',
+        'warning': '#D97706',
+        'on-warning': '#2F1500',
+        'warning-container': '#FFEDE3',
+        'on-warning-container': '#6E3900',
+        'success': '#16A34A',
+        'on-success': '#002109',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#005320',
+        'slate': '#475569',
+        'on-slate': '#FFFFFF',
+        'slate-container': '#EAF1FF',
+        'on-slate-container': '#0D1C2E',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;family=Lato:wght@400;700&amp;family=Spline+Sans+Mono:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[430px] mx-auto bg-surface flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- PERSISTENT GLOBAL HEADER -->
+    <header class="sticky top-0 z-30 bg-surface-card border-b border-outline-variant px-page-margin py-gutter-sm">
+      <div class="flex items-center justify-between gap-gutter-xs">
+        <div class="flex items-center gap-gutter-xs flex-wrap">
+          <span data-component-id="badge-network" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-slate text-on-slate">
+            <span class="material-symbols-outlined text-label-sm" aria-hidden="true">signal_cellular_alt_2_bar</span>
+            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">Slow Signal (2G)</span>
+          </span>
+          <span data-component-id="badge-outbox" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container border border-warning">
+            <span class="material-symbols-outlined text-label-sm" aria-hidden="true">sync_problem</span>
+            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">3 Saved • 1 Urgent</span>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-gutter-xs shrink-0">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-muted text-on-surface-muted" title="Battery Saver On">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">battery_saver</span>
+          </span>
+          <button type="button" class="inline-flex items-center gap-gutter-xs min-h-[48px] px-gutter-md rounded-full bg-surface-muted text-on-surface border border-outline-variant font-label text-label-sm" aria-label="Toggle language and read aloud">
+            <span data-design-text-token="label-sm">EN / हिं</span>
+            <span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">volume_up</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 px-page-margin pt-gutter-lg pb-24 flex flex-col gap-gutter-lg">
+
+      <!-- TOP STEP PROGRESS BAR + GUARDRAIL -->
+      <section class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Suresh Yadav, 44M</h1>
+          <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">Saved on Phone</span>
+        </div>
+        <p class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">
+          Step 2 of 3 • Basic Health Info
+        </p>
+        <div class="grid grid-cols-3 gap-gutter-xs" aria-label="Step 2 of 3 progress">
+          <div class="h-2 rounded-full bg-primary"></div>
+          <div class="h-2 rounded-full bg-primary"></div>
+          <div class="h-2 rounded-full bg-surface-muted"></div>
+        </div>
+      </section>
+
+      <!-- TAP-FIRST VISUAL SYMPTOM CARDS -->
+      <section class="flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">1. What is wrong? (Tap to Pick)</h2>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button type="button" aria-pressed="true" class="symptom-tile bg-primary-container text-on-primary-container border border-primary rounded-md p-gutter-md min-h-[88px] flex flex-col items-center justify-center gap-gutter-xs text-center">
+            <span class="material-symbols-outlined text-headline-lg text-primary" aria-hidden="true">thermostat</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Fever</span>
+          </button>
+          <button type="button" aria-pressed="false" class="symptom-tile bg-surface-card text-on-surface-card border border-outline-variant rounded-md p-gutter-md min-h-[88px] flex flex-col items-center justify-center gap-gutter-xs text-center">
+            <span class="material-symbols-outlined text-headline-lg text-primary" aria-hidden="true">pulmonology</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Cough / Breathing</span>
+          </button>
+          <button type="button" aria-pressed="false" class="symptom-tile bg-surface-card text-on-surface-card border border-outline-variant rounded-md p-gutter-md min-h-[88px] flex flex-col items-center justify-center gap-gutter-xs text-center">
+            <span class="material-symbols-outlined text-headline-lg text-primary" aria-hidden="true">pregnant_woman</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Pregnancy / Baby</span>
+          </button>
+          <button type="button" aria-pressed="true" class="symptom-tile bg-primary-container text-on-primary-container border border-primary rounded-md p-gutter-md min-h-[88px] flex flex-col items-center justify-center gap-gutter-xs text-center">
+            <span class="material-symbols-outlined text-headline-lg text-primary" aria-hidden="true">healing</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Wound / Rash</span>
+          </button>
+          <button type="button" aria-pressed="false" class="symptom-tile col-span-2 bg-surface-card text-on-surface-card border border-outline-variant rounded-md p-gutter-md min-h-[64px] flex items-center justify-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-headline-md text-critical" aria-hidden="true">monitor_heart</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Chest Pain (Urgent)</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- INTERACTIVE BODY-PART SELECTOR -->
+      <section class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Where does it hurt?</h2>
+          <span id="selected-part-label" class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">Selected: Left Forearm</span>
+        </div>
+        <div class="flex flex-wrap gap-gutter-sm">
+          <button type="button" class="body-part-btn min-h-[48px] px-gutter-md rounded-full bg-surface-muted text-on-surface border border-outline-variant font-label text-label-sm">Head / Neck</button>
+          <button type="button" class="body-part-btn min-h-[48px] px-gutter-md rounded-full bg-surface-muted text-on-surface border border-outline-variant font-label text-label-sm">Chest</button>
+          <button type="button" class="body-part-btn min-h-[48px] px-gutter-md rounded-full bg-surface-muted text-on-surface border border-outline-variant font-label text-label-sm">Stomach</button>
+          <button type="button" class="body-part-btn min-h-[48px] px-gutter-md rounded-full bg-primary text-on-primary font-label text-label-sm">Left Forearm</button>
+          <button type="button" class="body-part-btn min-h-[48px] px-gutter-md rounded-full bg-surface-muted text-on-surface border border-outline-variant font-label text-label-sm">Leg / Foot</button>
+        </div>
+      </section>
+
+      <!-- SINGLE-ENTRY VITALS STRIP WITH NUMERIC STEPPERS -->
+      <section class="flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">2. Health Checks</h2>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <!-- BP -->
+          <div class="bg-surface-card border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Blood Pressure</span>
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <button type="button" class="vital-dec min-w-[48px] min-h-[48px] rounded-md bg-surface-muted text-on-surface border border-outline-variant font-headline text-headline-md" aria-label="Decrease systolic BP">−</button>
+              <span class="vital-val font-mono text-mono-sm tabular-nums text-on-surface" data-step="2" data-suffix="/84" data-design-text-token="mono-sm">132/84</span>
+              <button type="button" class="vital-inc min-w-[48px] min-h-[48px] rounded-md bg-surface-muted text-on-surface border border-outline-variant font-headline text-headline-md" aria-label="Increase systolic BP">+</button>
+            </div>
+          </div>
+
+          <!-- Temp -->
+          <div class="bg-surface-card border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Body Heat (°F)</span>
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <button type="button" class="vital-dec min-w-[48px] min-h-[48px] rounded-md bg-surface-muted text-on-surface border border-outline-variant font-headline text-headline-md" aria-label="Decrease temperature">−</button>
+              <span class="vital-val font-mono text-mono-md tabular-nums text-on-high-container" data-step="0.2" data-fixed="1" data-design-text-token="mono-md">101.4</span>
+              <button type="button" class="vital-inc min-w-[48px] min-h-[48px] rounded-md bg-surface-muted text-on-surface border border-outline-variant font-headline text-headline-md" aria-label="Increase temperature">+</button>
+            </div>
+          </div>
+
+          <!-- SpO2 -->
+          <div class="bg-surface-card border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Oxygen (%)</span>
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <button type="button" class="vital-dec min-w-[48px] min-h-[48px] rounded-md bg-surface-muted text-on-surface border border-outline-variant font-headline text-headline-md" aria-label="Decrease SpO2">−</button>
+              <span class="vital-val font-mono text-mono-md tabular-nums text-on-surface" data-step="1" data-design-text-token="mono-md">97</span>
+              <button type="button" class="vital-inc min-w-[48px] min-h-[48px] rounded-md bg-surface-muted text-on-surface border border-outline-variant font-headline text-headline-md" aria-label="Increase SpO2">+</button>
+            </div>
+          </div>
+
+          <!-- Pulse -->
+          <div class="bg-surface-card border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Heart Rate</span>
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <button type="button" class="vital-dec min-w-[48px] min-h-[48px] rounded-md bg-surface-muted text-on-surface border border-outline-variant font-headline text-headline-md" aria-label="Decrease pulse">−</button>
+              <span class="vital-val font-mono text-mono-md tabular-nums text-on-surface" data-step="2" data-design-text-token="mono-md">92</span>
+              <button type="button" class="vital-inc min-w-[48px] min-h-[48px] rounded-md bg-surface-muted text-on-surface border border-outline-variant font-headline text-headline-md" aria-label="Increase pulse">+</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1-TAP LOCAL-LANGUAGE VOICE NOTE RECORDER BAR -->
+      <section class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Record Voice Message</h2>
+          <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">00:18 • Ready</span>
+        </div>
+        <div class="flex items-center gap-gutter-md">
+          <button type="button" class="inline-flex items-center justify-center min-w-[48px] min-h-[48px] rounded-full bg-primary text-on-primary shrink-0" aria-label="Record or play Hindi voice note">
+            <span class="material-symbols-outlined" aria-hidden="true">mic</span>
+          </button>
+          <div class="flex-1 flex items-center gap-gutter-xs h-10 px-gutter-sm rounded-sm bg-surface-muted" aria-hidden="true">
+            <span class="w-1 h-3 bg-primary rounded-full"></span>
+            <span class="w-1 h-6 bg-primary rounded-full"></span>
+            <span class="w-1 h-4 bg-primary rounded-full"></span>
+            <span class="w-1 h-7 bg-primary rounded-full"></span>
+            <span class="w-1 h-5 bg-primary rounded-full"></span>
+            <span class="w-1 h-8 bg-primary rounded-full"></span>
+            <span class="w-1 h-4 bg-primary rounded-full"></span>
+            <span class="w-1 h-6 bg-primary rounded-full"></span>
+            <span class="w-1 h-3 bg-primary rounded-full"></span>
+            <span class="w-1 h-5 bg-primary rounded-full"></span>
+            <span class="w-1 h-4 bg-outline rounded-full"></span>
+            <span class="w-1 h-3 bg-outline rounded-full"></span>
+          </div>
+          <button type="button" class="inline-flex items-center justify-center min-w-[48px] min-h-[48px] rounded-md bg-surface-muted text-on-surface border border-outline-variant shrink-0" aria-label="Play recorded voice note">
+            <span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- SMART PHOTO CAPTURE BOX -->
+      <section class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Photo of Problem</h2>
+          <button type="button" class="inline-flex items-center gap-gutter-xs min-h-[48px] px-gutter-md rounded-md bg-surface-muted text-primary font-label text-label-sm">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_camera</span>
+            <span data-design-text-token="label-sm">Take Again</span>
+          </button>
+        </div>
+        <div class="flex items-center gap-gutter-md">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCcDPsGl0k_1rDnToeETM8B6E_BUrHlKUgcSjhLI6To0BCMmGg2P--pL49zJAyGQ1ozco9fqI4Biq647vnSnssxaAtR1u-0rL8rXMkkYmPKdJ6SWe2AFujV4fjOZiigkmmNuKyVpShueEHJawZd9XIF-sdPYEWSQGsxY_60dgps2pHfAEvKa9FlT42KzYOxCorkjGgolpGsuHXM_yR6XXEwuuRpEuUF_U5gOgYHipO5riqU-lgEeeMo9Bm5" alt="Compressed forearm wound and rash clinical capture" class="w-20 h-20 object-cover rounded-sm border border-outline-variant shrink-0">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container border border-success">
+              <span class="material-symbols-outlined text-label-sm" aria-hidden="true">compress</span>
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">Photo Ready (Small Size)</span>
+            </span>
+            <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Works even on slow signal.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRIMARY BOTTOM BUTTON -->
+      <button type="button" id="save-offline-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm w-full min-h-[52px] px-gutter-lg py-gutter-md rounded-md bg-primary text-on-primary font-label text-label-lg">
+        <span class="material-symbols-outlined" aria-hidden="true">offline_pin</span>
+        <span id="save-offline-label" data-design-text-token="label-lg">Save on Phone &amp; Send Later</span>
+      </button>
+
+    </main>
+
+    <!-- BOTTOM NAVIGATION BAR -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-0 right-0 max-w-[430px] mx-auto z-30 bg-surface-card border-t border-outline-variant">
+      <div class="grid grid-cols-4">
+        <a href="../frontline-queue/FrontlineHomeQueue.html" class="flex flex-col items-center justify-center min-h-[56px] py-gutter-xs text-on-surface-muted hover:bg-surface-muted">
+          <span class="material-symbols-outlined" aria-hidden="true">patient_list</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Patients</span>
+        </a>
+        <a href="../offline-triage/GuidedOfflineTriage.html" aria-current="page" class="flex flex-col items-center justify-center min-h-[56px] py-gutter-xs text-primary bg-primary-container">
+          <span class="material-symbols-outlined" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">add_box</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Add New</span>
+        </a>
+        <a href="../consult-room/AdaptiveConsultRoom.html" class="flex flex-col items-center justify-center min-h-[56px] py-gutter-xs text-on-surface-muted hover:bg-surface-muted">
+          <span class="material-symbols-outlined" aria-hidden="true">call</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Doctor Call</span>
+        </a>
+        <a href="../care-plan/PatientCarePlan.html" class="flex flex-col items-center justify-center min-h-[56px] py-gutter-xs text-on-surface-muted hover:bg-surface-muted">
+          <span class="material-symbols-outlined" aria-hidden="true">medication</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Medicine</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      document.querySelectorAll('.symptom-tile').forEach(tile => {
+        tile.addEventListener('click', () => {
+          const pressed = tile.getAttribute('aria-pressed') === 'true';
+          tile.setAttribute('aria-pressed', pressed ? 'false' : 'true');
+          tile.classList.toggle('bg-primary-container', !pressed);
+          tile.classList.toggle('text-on-primary-container', !pressed);
+          tile.classList.toggle('border-primary', !pressed);
+          tile.classList.toggle('bg-surface-card', pressed);
+          tile.classList.toggle('text-on-surface-card', pressed);
+          tile.classList.toggle('border-outline-variant', pressed);
+        });
+      });
+
+      const partLabel = document.getElementById('selected-part-label');
+      document.querySelectorAll('.body-part-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.body-part-btn').forEach(b => {
+            b.className = 'body-part-btn min-h-[48px] px-gutter-md rounded-full bg-surface-muted text-on-surface border border-outline-variant font-label text-label-sm';
+          });
+          btn.className = 'body-part-btn min-h-[48px] px-gutter-md rounded-full bg-primary text-on-primary font-label text-label-sm';
+          if (partLabel) partLabel.textContent = 'Selected: ' + btn.textContent.trim();
+        });
+      });
+
+      document.querySelectorAll('.vital-inc, .vital-dec').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const wrap = btn.parentElement;
+          const valEl = wrap.querySelector('.vital-val');
+          const step = parseFloat(valEl.getAttribute('data-step') || '1');
+          const fixed = parseInt(valEl.getAttribute('data-fixed') || '0', 10);
+          const suffix = valEl.getAttribute('data-suffix') || '';
+          const raw = parseFloat(valEl.textContent);
+          const next = btn.classList.contains('vital-inc') ? raw + step : raw - step;
+          valEl.textContent = (fixed ? next.toFixed(fixed) : Math.round(next)) + suffix;
+        });
+      });
+
+      const saveBtn = document.getElementById('save-offline-btn');
+      const saveLabel = document.getElementById('save-offline-label');
+      if (saveBtn && saveLabel) {
+        saveBtn.addEventListener('click', () => {
+          saveLabel.textContent = 'Queued Offline (400B GZIP) ✓';
+          saveBtn.classList.remove('bg-primary', 'text-on-primary');
+          saveBtn.classList.add('bg-success', 'text-on-success');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

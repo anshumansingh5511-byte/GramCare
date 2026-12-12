@@ -1,0 +1,377 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adaptive Zero-Drop Consultation Room — GramCare / RuralLink</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F766E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D6F8F2',
+        'on-primary-container': '#003733',
+        'surface': '#F8FAFC',
+        'on-surface': '#0F172A',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#0F172A',
+        'surface-muted': '#F1F5F9',
+        'on-surface-muted': '#334155',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'critical': '#DC2626',
+        'on-critical': '#FFFFFF',
+        'critical-container': '#FFEDEA',
+        'on-critical-container': '#93000B',
+        'high': '#EA580C',
+        'on-high': '#370E00',
+        'high-container': '#FFEDE7',
+        'on-high-container': '#7F2B00',
+        'warning': '#D97706',
+        'on-warning': '#2F1500',
+        'warning-container': '#FFEDE3',
+        'on-warning-container': '#6E3900',
+        'success': '#16A34A',
+        'on-success': '#002109',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#005320',
+        'slate': '#475569',
+        'on-slate': '#FFFFFF',
+        'slate-container': '#EAF1FF',
+        'on-slate-container': '#0D1C2E',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;family=Lato:wght@400;700&amp;family=Spline+Sans+Mono:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[430px] mx-auto bg-surface flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- PERSISTENT GLOBAL HEADER -->
+    <header class="sticky top-0 z-30 bg-surface-card border-b border-outline-variant px-page-margin py-gutter-sm">
+      <div class="flex items-center justify-between gap-gutter-xs">
+        <div class="flex items-center gap-gutter-xs flex-wrap">
+          <span id="header-net-pill" data-component-id="badge-network" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-slate text-on-slate">
+            <span class="material-symbols-outlined text-label-sm" aria-hidden="true">signal_cellular_alt_2_bar</span>
+            <span id="header-net-text" class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">Slow Signal (2G)</span>
+          </span>
+          <span data-component-id="badge-outbox" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container border border-warning">
+            <span class="material-symbols-outlined text-label-sm" aria-hidden="true">sync_problem</span>
+            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">3 Saved • 1 Urgent</span>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-gutter-xs shrink-0">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-muted text-on-surface-muted" title="Battery Saver On">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">battery_saver</span>
+          </span>
+          <button type="button" class="inline-flex items-center gap-gutter-xs min-h-[48px] px-gutter-md rounded-full bg-surface-muted text-on-surface border border-outline-variant font-label text-label-sm" aria-label="Toggle language and read aloud">
+            <span data-design-text-token="label-sm">EN / हिं</span>
+            <span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">volume_up</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 px-page-margin pt-gutter-lg pb-24 flex flex-col gap-gutter-lg">
+
+      <!-- NETWORK SIMULATOR SEGMENTED TOGGLE -->
+      <section class="bg-surface-card border border-outline-variant rounded-md p-gutter-md flex items-center justify-between gap-gutter-sm">
+        <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Signal Speed</span>
+        <div class="grid grid-cols-3 gap-gutter-xs bg-surface-muted p-gutter-xs rounded-md" role="group" aria-label="Simulate network speed">
+          <button type="button" data-net="4G" aria-pressed="false" class="net-seg min-h-[48px] px-gutter-md rounded-sm text-on-surface font-label text-label-sm">4G</button>
+          <button type="button" data-net="2G" aria-pressed="true" class="net-seg min-h-[48px] px-gutter-md rounded-sm bg-slate text-on-slate font-label text-label-sm">2G</button>
+          <button type="button" data-net="Offline" aria-pressed="false" class="net-seg min-h-[48px] px-gutter-md rounded-sm text-on-surface font-label text-label-sm">Offline</button>
+        </div>
+      </section>
+
+      <!-- PINNED COLLAPSIBLE CASE HEADER -->
+      <section class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCcDPsGl0k_1rDnToeETM8B6E_BUrHlKUgcSjhLI6To0BCMmGg2P--pL49zJAyGQ1ozco9fqI4Biq647vnSnssxaAtR1u-0rL8rXMkkYmPKdJ6SWe2AFujV4fjOZiigkmmNuKyVpShueEHJawZd9XIF-sdPYEWSQGsxY_60dgps2pHfAEvKa9FlT42KzYOxCorkjGgolpGsuHXM_yR6XXEwuuRpEuUF_U5gOgYHipO5riqU-lgEeeMo9Bm5" alt="Forearm wound thumbnail" class="w-12 h-12 object-cover rounded-sm border border-outline-variant shrink-0">
+            <div>
+              <div class="flex items-center gap-gutter-xs flex-wrap">
+                <h1 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Ramesh Kumar, 58M</h1>
+                <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-critical text-on-critical font-label text-label-sm" data-design-text-token="label-sm">URGENT</span>
+              </div>
+              <p class="font-mono text-mono-sm text-on-surface-muted tabular-nums text-balance" data-design-text-token="mono-sm">BP 164/98 • Oxygen 91% • HR 108</p>
+            </div>
+          </div>
+          <button type="button" id="collapse-case-btn" class="inline-flex items-center justify-center min-w-[48px] min-h-[48px] rounded-md bg-surface-muted text-on-surface" aria-expanded="true" aria-label="Collapse case summary">
+            <span class="material-symbols-outlined" aria-hidden="true">expand_less</span>
+          </button>
+        </div>
+        <p id="case-detail-text" class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">
+          Dr. Ananya Verma • Chest pain + arm scrape.
+        </p>
+      </section>
+
+      <!-- 3-STEP MODALITY LADDER -->
+      <section class="flex flex-col gap-gutter-sm" aria-label="Adaptive 3-step modality ladder">
+        <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">How You Are Connected</h2>
+
+        <!-- Step 1: Low-Bitrate Video -->
+        <div id="step-video" class="bg-surface-muted border border-outline-variant rounded-md p-gutter-md flex items-center justify-between gap-gutter-sm opacity-75">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-on-surface-muted" aria-hidden="true">videocam_off</span>
+            <div>
+              <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">1. Video Call</p>
+              <p id="step-video-sub" class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Off right now (slow 2G signal)</p>
+            </div>
+          </div>
+          <span id="step-video-badge" class="px-gutter-sm py-gutter-xs rounded-full bg-surface-card text-on-surface-muted border border-outline-variant font-label text-label-sm">Paused</span>
+        </div>
+
+        <!-- Step 2: Voice / Direct Call (ACTIVE) -->
+        <div id="step-voice" class="bg-surface-card border border-success rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-success-container text-on-success-container">
+                <span class="material-symbols-outlined" aria-hidden="true">graphic_eq</span>
+              </span>
+              <div>
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">2. Voice Call</p>
+                <p id="step-voice-sub" class="font-mono text-mono-sm text-on-success-container tabular-nums" data-design-text-token="mono-sm">Working • Clear Voice • 02:14</p>
+              </div>
+            </div>
+            <span id="step-voice-badge" class="px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container border border-success font-label text-label-sm">Live</span>
+          </div>
+
+          <div class="flex items-center gap-gutter-xs h-8 px-gutter-sm rounded-sm bg-success-container" aria-hidden="true">
+            <span class="w-1.5 h-3 bg-success rounded-full"></span>
+            <span class="w-1.5 h-5 bg-success rounded-full"></span>
+            <span class="w-1.5 h-6 bg-success rounded-full"></span>
+            <span class="w-1.5 h-4 bg-success rounded-full"></span>
+            <span class="w-1.5 h-6 bg-success rounded-full"></span>
+            <span class="w-1.5 h-3 bg-success rounded-full"></span>
+            <span class="w-1.5 h-5 bg-success rounded-full"></span>
+            <span class="w-1.5 h-4 bg-success rounded-full"></span>
+            <span class="w-1.5 h-6 bg-success rounded-full"></span>
+            <span class="w-1.5 h-3 bg-success rounded-full"></span>
+          </div>
+
+          <button type="button" class="inline-flex items-center justify-center gap-gutter-sm w-full min-h-[48px] px-gutter-md rounded-md bg-surface-card text-primary border border-primary font-label text-label-lg">
+            <span class="material-symbols-outlined" aria-hidden="true">phone_forwarded</span>
+            <span data-design-text-token="label-lg">Switch to Normal Phone Call</span>
+          </button>
+        </div>
+
+        <!-- Step 3: Async Store-and-Forward -->
+        <div id="step-async" class="bg-surface-card border border-outline-variant rounded-md p-gutter-md flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-primary" aria-hidden="true">forward_to_inbox</span>
+            <div>
+              <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">3. Saved Messages</p>
+              <p id="step-async-sub" class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Always works, even offline</p>
+            </div>
+          </div>
+          <span id="step-async-badge" class="px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Ready</span>
+        </div>
+      </section>
+
+      <!-- STORE-AND-FORWARD MESSAGE THREAD -->
+      <section class="flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Doctor &amp; Worker Messages</h2>
+
+        <!-- Structured Q&A Card -->
+        <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">Dr. Ananya Verma asked</span>
+            <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums" data-design-text-token="mono-sm">10:12 AM</span>
+          </div>
+          <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+            Did chest pain start while working? Any sweating?
+          </p>
+          <div class="mt-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-primary-container text-on-primary-container font-label text-label-sm">
+            Answer: Yes, sweating • Started 45m ago
+          </div>
+        </article>
+
+        <!-- Compressed Voice Note Bubble -->
+        <div class="bg-surface-card border border-outline-variant rounded-md p-gutter-md flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <button type="button" class="inline-flex items-center justify-center min-w-[48px] min-h-[48px] rounded-full bg-primary text-on-primary" aria-label="Play CHW voice note">
+              <span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>
+            </button>
+            <div>
+              <p class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Your Hindi Voice Message</p>
+              <p class="font-mono text-mono-sm text-on-surface-muted tabular-nums" data-design-text-token="mono-sm">0:18 • Sent ✓</p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-on-success-container" aria-hidden="true">done_all</span>
+        </div>
+
+        <!-- Offline-Queued Reply Input Box -->
+        <form id="reply-form" class="bg-surface-card border border-outline-variant rounded-md p-gutter-sm flex items-center gap-gutter-sm">
+          <input type="text" placeholder="Write message (saves if offline)..." class="flex-1 min-h-[48px] px-gutter-sm border-0 bg-transparent text-on-surface font-body text-body-md focus:ring-0" aria-label="Reply message">
+          <button type="submit" class="inline-flex items-center justify-center min-w-[48px] min-h-[48px] px-gutter-md rounded-md bg-primary text-on-primary font-label text-label-sm shrink-0">
+            <span class="material-symbols-outlined" aria-hidden="true">send</span>
+          </button>
+        </form>
+      </section>
+
+    </main>
+
+    <!-- BOTTOM NAVIGATION BAR -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-0 right-0 max-w-[430px] mx-auto z-30 bg-surface-card border-t border-outline-variant">
+      <div class="grid grid-cols-4">
+        <a href="../frontline-queue/FrontlineHomeQueue.html" class="flex flex-col items-center justify-center min-h-[56px] py-gutter-xs text-on-surface-muted hover:bg-surface-muted">
+          <span class="material-symbols-outlined" aria-hidden="true">patient_list</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Patients</span>
+        </a>
+        <a href="../offline-triage/GuidedOfflineTriage.html" class="flex flex-col items-center justify-center min-h-[56px] py-gutter-xs text-on-surface-muted hover:bg-surface-muted">
+          <span class="material-symbols-outlined" aria-hidden="true">add_box</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Add New</span>
+        </a>
+        <a href="../consult-room/AdaptiveConsultRoom.html" aria-current="page" class="flex flex-col items-center justify-center min-h-[56px] py-gutter-xs text-primary bg-primary-container">
+          <span class="material-symbols-outlined" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">call</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Doctor Call</span>
+        </a>
+        <a href="../care-plan/PatientCarePlan.html" class="flex flex-col items-center justify-center min-h-[56px] py-gutter-xs text-on-surface-muted hover:bg-surface-muted">
+          <span class="material-symbols-outlined" aria-hidden="true">medication</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Medicine</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      const collapseBtn = document.getElementById('collapse-case-btn');
+      const detailText = document.getElementById('case-detail-text');
+      if (collapseBtn && detailText) {
+        collapseBtn.addEventListener('click', () => {
+          const isHidden = detailText.hidden;
+          detailText.hidden = !isHidden;
+          collapseBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+          collapseBtn.querySelector('.material-symbols-outlined').textContent = isHidden ? 'expand_less' : 'expand_more';
+        });
+      }
+
+      const netButtons = document.querySelectorAll('.net-seg');
+      const netText = document.getElementById('header-net-text');
+      const videoSub = document.getElementById('step-video-sub');
+      const videoBadge = document.getElementById('step-video-badge');
+      const voiceSub = document.getElementById('step-voice-sub');
+      const voiceBadge = document.getElementById('step-voice-badge');
+      const asyncSub = document.getElementById('step-async-sub');
+      const asyncBadge = document.getElementById('step-async-badge');
+
+      netButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mode = btn.getAttribute('data-net');
+          netButtons.forEach(b => {
+            const active = b === btn;
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            b.className = active
+              ? 'net-seg min-h-[48px] px-gutter-md rounded-sm bg-slate text-on-slate font-label text-label-sm'
+              : 'net-seg min-h-[48px] px-gutter-md rounded-sm text-on-surface font-label text-label-sm';
+          });
+          if (mode === '4G') {
+            netText.textContent = 'Fast Signal (4G)';
+            videoSub.textContent = 'Working • Video Call Ready';
+            videoBadge.textContent = 'Live';
+            voiceSub.textContent = 'Ready if video slows down';
+            voiceBadge.textContent = 'Ready';
+            asyncSub.textContent = 'Messages sent right away';
+            asyncBadge.textContent = 'Ready';
+          } else if (mode === '2G') {
+            netText.textContent = 'Slow Signal (2G)';
+            videoSub.textContent = 'Off right now (slow 2G signal)';
+            videoBadge.textContent = 'Paused';
+            voiceSub.textContent = 'Working • Clear Voice • 02:14';
+            voiceBadge.textContent = 'Live';
+            asyncSub.textContent = 'Always works, even offline';
+            asyncBadge.textContent = 'Ready';
+          } else {
+            netText.textContent = 'No Signal (Offline)';
+            videoSub.textContent = 'Off • No internet right now';
+            videoBadge.textContent = 'Paused';
+            voiceSub.textContent = 'Off • Use Normal Phone Call';
+            voiceBadge.textContent = 'Offline';
+            asyncSub.textContent = 'Working • Saving messages on phone';
+            asyncBadge.textContent = 'Active';
+          }
+        });
+      });
+
+      const form = document.getElementById('reply-form');
+      if (form) {
+        form.addEventListener('submit', e => {
+          e.preventDefault();
+          const input = form.querySelector('input');
+          if (input && input.value.trim()) {
+            input.value = '';
+            input.placeholder = 'Saved on phone ✓';
+          }
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
