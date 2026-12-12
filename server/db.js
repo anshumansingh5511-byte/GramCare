@@ -1,11 +1,18 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
+import { createJsonFallbackStore } from './jsonStore.js';
+
+let DatabaseSync = null;
+try {
+  ({ DatabaseSync } = await import('node:sqlite'));
+} catch {
+  DatabaseSync = null;
+}
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const dataDir = path.join(__dirname, 'data');
-fs.mkdirSync(dataDir, { recursive: true });
+const dataDir = process.env.VERCEL ? os.tmpdir() : path.join(__dirname, 'data');
 
 export function createClinicalIllustrationDataUrl(label = 'Left Forearm Wound Capture') {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="0 0 320 240">
@@ -28,7 +35,22 @@ export function createClinicalIllustrationDataUrl(label = 'Left Forearm Wound Ca
 }
 
 export function initDatabase(dbPath = path.join(dataDir, 'gramcare.db')) {
-  const db = new DatabaseSync(dbPath);
+  const jsonFallback = () => {
+    const jsonPath = dbPath.replace(/\.db$/i, '') + '.json';
+    return createJsonFallbackStore(jsonPath, getInitialSeedSnapshot());
+  };
+
+  if (!DatabaseSync) {
+    return jsonFallback();
+  }
+
+  let db;
+  try {
+    fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+    db = new DatabaseSync(dbPath);
+  } catch {
+    return jsonFallback();
+  }
 
   db.exec(`
     PRAGMA journal_mode = WAL;
@@ -427,7 +449,208 @@ function seedDatabase(db) {
   for (const cp of carePlans) insertCarePlan.run(...cp);
 }
 
+function getInitialSeedSnapshot() {
+  const sampleWound = createClinicalIllustrationDataUrl('2G Compressed • 42 KB');
+  const now = new Date().toISOString();
+  return {
+    patients: [
+      {
+        id: 'gc-4092',
+        displayId: 'GC-4092',
+        name: 'Ramesh Kumar',
+        age: 58,
+        sex: 'M',
+        village: 'Rampur',
+        phone: '98260 11204',
+        workerName: 'Sunita Devi',
+        workerPhone: '+91 98260-44112',
+        riskLevel: 'critical',
+        chiefComplaint: 'Strong chest pain & trouble breathing.',
+        symptoms: ['chest_pain', 'cough_breathing'],
+        bodyPart: 'Chest + Left Arm',
+        vitals: { bpSys: 164, bpDia: 98, temp: 98.8, spo2: 91, hr: 108 },
+        extraNote: 'Small healing scrape on forearm (no pus)',
+        startedAgo: '45 mins ago',
+        photoDataUrl: sampleWound,
+        photoSizeKb: 42,
+        voiceDuration: '0:18',
+        voiceAudioUrl: '',
+        voiceTranscriptEn:
+          'Ramesh felt sudden squeezing chest pain 45 minutes ago while walking. Sweating heavily, mild dizziness.',
+        voiceTranscriptHi:
+          'रमेश को 45 मिनट पहले चलते समय सीने में तेज दर्द शुरू हुआ। बहुत पसीना आ रहा है और हल्का चक्कर है।',
+        preferredModality: 'voice',
+        syncStatus: 'pending',
+        version: 2,
+        conflictCopy: null,
+        updatedAt: '2026-12-11T10:12:00.000Z',
+        createdAt: '2026-12-11T10:05:00.000Z',
+      },
+      {
+        id: 'gc-4095',
+        displayId: 'GC-4095',
+        name: 'Suresh Yadav',
+        age: 44,
+        sex: 'M',
+        village: 'Kishanpur',
+        phone: '98260 33109',
+        workerName: 'Sunita Devi',
+        workerPhone: '+91 98260-44112',
+        riskLevel: 'critical',
+        chiefComplaint: 'Arm cut & fever 101.4°F. Pick which copy to keep.',
+        symptoms: ['fever', 'wound_rash'],
+        bodyPart: 'Left Forearm',
+        vitals: { bpSys: 132, bpDia: 84, temp: 101.4, spo2: 97, hr: 92 },
+        extraNote: 'Deep forearm cut while harvesting, warm redness spreading around edges.',
+        startedAgo: '11 mins ago',
+        photoDataUrl: sampleWound,
+        photoSizeKb: 38,
+        voiceDuration: '0:18',
+        voiceAudioUrl: '',
+        voiceTranscriptEn:
+          'Suresh got a forearm cut in the field yesterday and now has 101.4°F fever with swelling.',
+        voiceTranscriptHi:
+          'सुरेश को कल खेत में बांह पर कट लगा था और अब 101.4°F बुखार और सूजन है।',
+        preferredModality: 'video',
+        syncStatus: 'conflict',
+        version: 3,
+        conflictCopy: {
+          localCopy: {
+            label: 'Phone Copy (Worker Sunita • 10:18 AM)',
+            vitals: { bpSys: 132, bpDia: 84, temp: 101.4, spo2: 97, hr: 92 },
+            symptoms: ['fever', 'wound_rash'],
+            bodyPart: 'Left Forearm',
+            note: 'Deep forearm cut with warmth and spreading redness. Fever rose to 101.4°F.',
+            updatedAt: 'Today 10:18 AM',
+          },
+          serverCopy: {
+            label: 'Clinic Server Copy (PHC Sync • 10:05 AM)',
+            vitals: { bpSys: 130, bpDia: 82, temp: 100.6, spo2: 98, hr: 88 },
+            symptoms: ['wound_rash'],
+            bodyPart: 'Left Forearm',
+            note: 'Superficial arm scrape, cleaned with saline.',
+            updatedAt: 'Today 10:05 AM',
+          },
+        },
+        updatedAt: '2026-12-11T10:05:00.000Z',
+        createdAt: '2026-12-11T09:40:00.000Z',
+      },
+      {
+        id: 'gc-4088',
+        displayId: 'GC-4088',
+        name: 'Meena Kumari',
+        age: 29,
+        sex: 'F',
+        village: 'Rampur',
+        phone: '98260 55101',
+        workerName: 'Rekha Verma',
+        workerPhone: '+91 98260-44119',
+        riskLevel: 'high',
+        chiefComplaint: '8 months pregnant, strong headache. Medicine plan ready.',
+        symptoms: ['pregnancy_baby', 'fever'],
+        bodyPart: 'Head / Neck',
+        vitals: { bpSys: 144, bpDia: 92, temp: 99.4, spo2: 97, hr: 94 },
+        extraNote: '8 months pregnant; mild ankle swelling and afternoon headache.',
+        startedAgo: '24 mins ago',
+        photoDataUrl: '',
+        photoSizeKb: 0,
+        voiceDuration: '0:14',
+        voiceAudioUrl: '',
+        voiceTranscriptEn:
+          'Meena is 8 months pregnant with a strong headache since morning and elevated BP 144/92.',
+        voiceTranscriptHi:
+          'मीना 8 महीने की गर्भवती हैं, सुबह से तेज सिरदर्द है और बीपी 144/92 है।',
+        preferredModality: 'async',
+        syncStatus: 'synced',
+        version: 2,
+        conflictCopy: null,
+        updatedAt: '2026-12-11T09:50:00.000Z',
+        createdAt: '2026-12-11T09:30:00.000Z',
+      },
+    ],
+    visits: [
+      {
+        id: 'v-101',
+        patientId: 'gc-4092',
+        title: 'Chest Pain Check',
+        summary: 'BP 164/98, Oxygen 91% (Worker Sunita)',
+        vitalsSummary: 'BP 164/98 • SpO2 91% • HR 108',
+        workerName: 'Sunita Devi',
+        riskLevel: 'critical',
+        displayDate: 'Today 10:12',
+        createdAt: '2026-12-11T10:12:00.000Z',
+      },
+    ],
+    messages: [
+      {
+        id: 'm-1',
+        patientId: 'gc-4092',
+        senderRole: 'doctor',
+        senderName: 'Dr. Ananya Verma',
+        kind: 'qa',
+        text: 'Did chest pain start while working? Any sweating?',
+        answerText: 'Yes, sweating • Started 45m ago',
+        syncStatus: 'synced',
+        createdAt: '2026-12-11T10:12:00.000Z',
+      },
+    ],
+    carePlans: [
+      {
+        patientId: 'gc-4088',
+        doctorName: 'Dr. Ananya Verma',
+        instructionsChw: 'Monitor BP every 6 hours. Ensure Meena rests on her left side and drinks ORS slowly.',
+        referralStatus: 'Check Again in 3 Days',
+        audioEnabled: true,
+        hindiScript:
+          'मीना कुमारी जी, सुबह नाश्ते के बाद 1 गोली खाएं। दोपहर में साफ पानी में 1 ओआरएस घोलकर धीरे-धीरे पिएं। रात को सोने से पहले 1 गोली पानी के साथ लें।',
+        englishScript:
+          'Meena Kumari, take 1 pill after morning food at 7:00 AM. Mix 1 ORS packet in clean water at 1:00 PM and drink slowly. Take 1 pill with water at 8:00 PM before sleeping.',
+        medicines: [
+          {
+            id: 'med-m1',
+            name: 'Methyldopa 250mg',
+            note: 'Take 1 pill after morning food.',
+            morning: 1,
+            afternoon: 0,
+            night: 0,
+            slot: 'Morning (7:00 AM)',
+            badge: '1 Pill',
+          },
+          {
+            id: 'med-ors',
+            name: 'ORS Hydration Packet',
+            note: 'Mix 1 ORS packet in clean water and drink slowly.',
+            morning: 0,
+            afternoon: 1,
+            night: 0,
+            slot: 'Afternoon (1:00 PM)',
+            badge: '1 Packet',
+          },
+          {
+            id: 'med-m2',
+            name: 'Iron & Folic Acid + BP Dose',
+            note: 'Take 1 pill with water before sleeping.',
+            morning: 0,
+            afternoon: 0,
+            night: 1,
+            slot: 'Evening (8:00 PM)',
+            badge: '1 Pill',
+          },
+        ],
+        adherence: { 'med-m1': true },
+        sentToDoctor: true,
+        doctorReplied: true,
+        nextCheckLabel: 'Next Check: 3 Days',
+        updatedAt: now,
+      },
+    ],
+  };
+}
+
 export function hydrateDatabase(db) {
+  if (db.isJsonFallback) {
+    return db.hydrate();
+  }
   const patientsRows = db.prepare('SELECT * FROM patients ORDER BY updated_at DESC').all();
   const visitsRows = db.prepare('SELECT * FROM visits ORDER BY created_at DESC').all();
   const messagesRows = db.prepare('SELECT * FROM messages ORDER BY created_at ASC').all();

@@ -6,9 +6,9 @@
   "type": "module",
   "scripts": {
     "dev": "node server/dev.mjs",
-    "dev:client": "vite",
+    "dev:client": "node ./node_modules/vite/bin/vite.js",
     "dev:server": "node server/index.js",
-    "build": "vite build",
+    "build": "node ./node_modules/vite/bin/vite.js build",
     "preview": "node server/index.js",
     "start": "node server/index.js",
     "typecheck": "tsc --noEmit",

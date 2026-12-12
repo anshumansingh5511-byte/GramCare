@@ -64,6 +64,11 @@ export function createApp({ dbPath } = {}) {
     res.setHeader('Cache-Control', 'no-cache');
     res.setHeader('Connection', 'keep-alive');
     res.flushHeaders?.();
+    if (process.env.VERCEL) {
+      res.write(`event: connected\ndata: ${JSON.stringify({ ok: true, serverless: true })}\n\n`);
+      res.end();
+      return;
+    }
     res.write(`event: connected\ndata: ${JSON.stringify({ ok: true })}\n\n`);
     sseClients.add(res);
     req.on('close', () => {
@@ -79,12 +84,26 @@ export function createApp({ dbPath } = {}) {
     const body = req.body || {};
     const now = new Date().toISOString();
     const id = body.id || `gc-${Math.floor(4100 + Math.random() * 899)}`;
-    const existing = db.prepare('SELECT * FROM patients WHERE id = ?').get(id);
-
     const symptoms = Array.isArray(body.symptoms) ? body.symptoms : [];
     const vitals = body.vitals || { bpSys: 120, bpDia: 80, temp: 98.6, spo2: 98, hr: 76 };
     const riskLevel = body.riskLevel || computeClinicalRisk({ symptoms, vitals });
     const gzipBytes = zlib.gzipSync(Buffer.from(JSON.stringify(body), 'utf8')).length;
+
+    if (db.isJsonFallback) {
+      const result = db.upsertTriage(body, riskLevel);
+      const snapshot = hydrateDatabase(db);
+      if (result.conflict) {
+        return res.status(409).json({
+          conflict: true,
+          patientId: result.patientId,
+          gzipBytes,
+          data: snapshot,
+        });
+      }
+      return res.json({ ok: true, patientId: result.patientId, riskLevel, gzipBytes, data: snapshot });
+    }
+
+    const existing = db.prepare('SELECT * FROM patients WHERE id = ?').get(id);
 
     if (existing && body.baseVersion && body.baseVersion < existing.version) {
       const conflictObj = {
@@ -222,6 +241,13 @@ export function createApp({ dbPath } = {}) {
   app.post('/api/conflicts/:patientId/resolve', (req, res) => {
     const { patientId } = req.params;
     const { choice = 'local' } = req.body || {};
+
+    if (db.isJsonFallback) {
+      const ok = db.resolveConflict(patientId, choice, computeClinicalRisk);
+      if (!ok) return res.status(404).json({ error: 'Patient not found' });
+      return res.json({ ok: true, data: hydrateDatabase(db) });
+    }
+
     const existing = db.prepare('SELECT * FROM patients WHERE id = ?').get(patientId);
     if (!existing) {
       return res.status(404).json({ error: 'Patient not found' });
@@ -280,6 +306,11 @@ export function createApp({ dbPath } = {}) {
     if (!body.patientId || !body.text) {
       return res.status(400).json({ error: 'patientId and text are required' });
     }
+    if (db.isJsonFallback) {
+      const id = db.upsertMessage(body);
+      const gzipBytes = zlib.gzipSync(Buffer.from(JSON.stringify(body), 'utf8')).length;
+      return res.json({ ok: true, id, gzipBytes, data: hydrateDatabase(db) });
+    }
     const id = body.id || `m-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
     const now = new Date().toISOString();
     const existing = db.prepare('SELECT id FROM messages WHERE id = ?').get(id);
@@ -337,6 +368,12 @@ export function createApp({ dbPath } = {}) {
       body.hindiScript ||
       `दवाई निर्देश: ${medicines.map((m) => `${m.name} (${m.morning}-${m.afternoon}-${m.night})`).join(', ')}। ${body.instructionsChw || ''}`;
 
+    if (db.isJsonFallback) {
+      db.upsertCarePlan(body, nextCheckLabel, englishScript, hindiScript);
+      const gzipBytes = zlib.gzipSync(Buffer.from(JSON.stringify(body), 'utf8')).length;
+      return res.json({ ok: true, gzipBytes, data: hydrateDatabase(db) });
+    }
+
     const existing = db.prepare('SELECT adherence_json FROM care_plans WHERE patient_id = ?').get(body.patientId);
     const adherenceJson = existing ? existing.adherence_json : JSON.stringify({});
 
@@ -388,6 +425,11 @@ export function createApp({ dbPath } = {}) {
   app.patch('/api/care-plans/:patientId/adherence', (req, res) => {
     const { patientId } = req.params;
     const { medicineId, taken } = req.body || {};
+    if (db.isJsonFallback) {
+      const ok = db.updateAdherence(patientId, medicineId, taken);
+      if (!ok) return res.status(404).json({ error: 'Care plan not found' });
+      return res.json({ ok: true, data: hydrateDatabase(db) });
+    }
     const existing = db.prepare('SELECT adherence_json FROM care_plans WHERE patient_id = ?').get(patientId);
     if (!existing) {
       return res.status(404).json({ error: 'Care plan not found' });
@@ -408,6 +450,25 @@ export function createApp({ dbPath } = {}) {
     const items = Array.isArray(req.body?.items) ? req.body.items : [];
     const results = [];
     const now = new Date().toISOString();
+
+    if (db.isJsonFallback) {
+      for (const item of items) {
+        if (item.kind === 'triage' && item.payload) {
+          const p = item.payload;
+          const riskLevel = p.riskLevel || computeClinicalRisk(p);
+          db.upsertTriage(p, riskLevel);
+          results.push({ id: item.id, status: 'synced' });
+        } else if (item.kind === 'message' && item.payload) {
+          db.upsertMessage(item.payload);
+          results.push({ id: item.id, status: 'synced' });
+        } else if (item.kind === 'adherence' && item.payload) {
+          db.updateAdherence(item.payload.patientId, item.payload.medicineId, item.payload.taken);
+          results.push({ id: item.id, status: 'synced' });
+        }
+      }
+      const totalGzipBytes = zlib.gzipSync(Buffer.from(JSON.stringify(items), 'utf8')).length;
+      return res.json({ ok: true, results, totalGzipBytes, data: hydrateDatabase(db) });
+    }
 
     for (const item of items) {
       if (item.kind === 'triage' && item.payload) {

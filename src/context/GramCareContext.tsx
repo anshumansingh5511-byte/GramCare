@@ -290,6 +290,16 @@ export const GramCareProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (typeof EventSource !== 'undefined') {
       try {
         es = new EventSource('/api/events');
+        es.addEventListener('connected', (evt) => {
+          try {
+            const payload = JSON.parse((evt as MessageEvent).data);
+            if (payload?.serverless) {
+              es?.close();
+            }
+          } catch {
+            // ignored
+          }
+        });
         es.addEventListener('sync', () => {
           void fetchServerBootstrap();
         });
