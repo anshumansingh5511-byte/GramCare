@@ -132,7 +132,7 @@ export interface CarePlan {
 
 export interface OutboxItem {
   id: string;
-  kind: 'triage' | 'message' | 'adherence';
+  kind: 'triage' | 'message' | 'adherence' | 'care_plan';
   patientId: string;
   patientName: string;
   summary: string;

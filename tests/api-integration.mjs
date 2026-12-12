@@ -137,6 +137,26 @@ describe('GramCare Backend SQLite + Express API', () => {
       body: JSON.stringify({
         items: [
           {
+            id: 'ob-triage-offline-1',
+            kind: 'triage',
+            payload: {
+              id: 'gc-9801',
+              displayId: 'GC-9801',
+              name: 'Radha Bai',
+              age: 41,
+              sex: 'F',
+              village: 'Bhimpur',
+              phone: '98260 44901',
+              workerName: 'Sunita Devi',
+              workerPhone: '+91 98260-44112',
+              symptoms: ['fever', 'cough_breathing'],
+              bodyPart: 'Chest',
+              vitals: { bpSys: 146, bpDia: 92, temp: 102.4, spo2: 91, hr: 106 },
+              extraNote: 'Captured in offline village camp',
+              chiefComplaint: 'Fever + Cough & breathing difficulty • 102.4°F • SpO2 91%',
+            },
+          },
+          {
             id: 'ob-1',
             kind: 'message',
             payload: {
@@ -181,5 +201,11 @@ describe('GramCare Backend SQLite + Express API', () => {
     assert.equal(updatedQa.answerText, 'Yes, sweating heavily • BP re-checked');
     const meenaPlan = batchData.data.carePlans.find((c) => c.patientId === 'gc-4088');
     assert.equal(meenaPlan.adherence['med-ors'], true);
+    const offlinePatient = batchData.data.patients.find((p) => p.id === 'gc-9801');
+    assert.ok(offlinePatient);
+    assert.equal(offlinePatient.riskLevel, 'critical');
+    assert.equal(offlinePatient.syncStatus, 'synced');
+    assert.equal(offlinePatient.vitals.spo2, 91);
+    assert.ok(batchData.data.visits.some((v) => v.patientId === 'gc-9801'));
   });
 });

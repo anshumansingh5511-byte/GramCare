@@ -12,6 +12,8 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({ readAloudSummary }) 
     session,
     snapshot,
     outbox,
+    isSyncing,
+    lastSyncNotice,
     toggleLanguage,
     setNetworkMode,
     setOutboxModalOpen,
@@ -159,6 +161,38 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({ readAloudSummary }) 
           </button>
         </div>
       </div>
+
+      {(session.networkMode === 'Offline' ||
+        isSyncing ||
+        scopedOutbox.length > 0 ||
+        lastSyncNotice) && (
+        <div
+          role="status"
+          className={`mt-gutter-xs px-gutter-sm py-gutter-xs rounded-sm border font-mono text-mono-sm flex items-center justify-between gap-gutter-xs ${
+            isSyncing
+              ? 'bg-primary-container text-on-primary-container border-primary'
+              : session.networkMode === 'Offline' || scopedOutbox.length > 0
+                ? 'bg-warning-container text-on-warning-container border-warning'
+                : 'bg-success-container text-on-success-container border-success'
+          }`}
+        >
+          <span className="truncate">
+            {isSyncing
+              ? session.lang === 'hi'
+                ? 'सिग्नल मिला • डेटा ऑटो-सिंक हो रहा है...'
+                : 'Signal restored • Auto-syncing saved records...'
+              : session.networkMode === 'Offline'
+                ? session.lang === 'hi'
+                  ? `ऑफलाइन फील्ड मोड • ${scopedOutbox.length} रिकॉर्ड फ़ोन पर सुरक्षित`
+                  : `Offline Field Mode • ${scopedOutbox.length} record(s) preserved on phone`
+                : scopedOutbox.length > 0
+                  ? session.lang === 'hi'
+                    ? `${scopedOutbox.length} रिकॉर्ड ऑटो-सिंक के लिए तैयार`
+                    : `${scopedOutbox.length} record(s) queued for auto-sync`
+                  : lastSyncNotice}
+          </span>
+        </div>
+      )}
     </header>
   );
 };

@@ -13,6 +13,7 @@ import {
   saveSession,
   saveSnapshotToLocal,
 } from '../lib/indexedDb';
+import { mergeServerWithLocalOutbox } from '../lib/offlineSync';
 import { createInitialFallbackSnapshot } from '../lib/seedFallback';
 import type {
   AppRoute,
@@ -164,6 +165,7 @@ export const GramCareProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   const persistOutbox = useCallback((next: OutboxItem[]) => {
+    outboxRef.current = next;
     setOutbox(next);
     void saveOutbox(next);
   }, []);
@@ -171,6 +173,7 @@ export const GramCareProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const updateSession = useCallback((updater: (prev: SessionState) => SessionState) => {
     setSession((prev) => {
       const next = updater(prev);
+      sessionRef.current = next;
       void saveSession(next);
       return next;
     });
@@ -183,32 +186,12 @@ export const GramCareProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       const res = await fetch('/api/bootstrap');
       if (!res.ok) return;
       const serverData = (await res.json()) as AppSnapshot;
-      // Preserve any locally queued pending patients/messages not yet flushed
       const currentOutbox = outboxRef.current;
       if (currentOutbox.length === 0) {
         persistSnapshot(serverData);
       } else {
         setSnapshot((localSnap) => {
-          const pendingIds = new Set(currentOutbox.filter((o) => o.kind === 'triage').map((o) => o.patientId));
-          const mergedPatients = serverData.patients.map((sp) => {
-            if (pendingIds.has(sp.id)) {
-              const localMatch = localSnap.patients.find((lp) => lp.id === sp.id);
-              return localMatch || sp;
-            }
-            return sp;
-          });
-          for (const lp of localSnap.patients) {
-            if (!mergedPatients.some((mp) => mp.id === lp.id)) {
-              mergedPatients.unshift(lp);
-            }
-          }
-          const pendingMsgIds = new Set(currentOutbox.filter((o) => o.kind === 'message').map((o) => o.id));
-          const localPendingMsgs = localSnap.messages.filter((m) => m.syncStatus === 'pending' || pendingMsgIds.has(m.id));
-          const mergedMessages = [...serverData.messages];
-          for (const lm of localPendingMsgs) {
-            if (!mergedMessages.some((m) => m.id === lm.id)) mergedMessages.push(lm);
-          }
-          const next = { ...serverData, patients: mergedPatients, messages: mergedMessages };
+          const next = mergeServerWithLocalOutbox(serverData, localSnap, currentOutbox);
           void saveSnapshotToLocal(next);
           return next;
         });
@@ -226,6 +209,9 @@ export const GramCareProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (sessionRef.current.networkMode === 'Offline') {
       return { syncedCount: 0, totalGzipBytes: 0 };
     }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return { syncedCount: 0, totalGzipBytes: 0 };
+    }
     setIsSyncing(true);
     try {
       const res = await fetch('/api/sync/batch', {
@@ -235,23 +221,24 @@ export const GramCareProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       });
       if (!res.ok) throw new Error('Sync failed');
       const data = await res.json();
+      outboxRef.current = [];
       persistOutbox([]);
       if (data.data) {
         persistSnapshot(data.data);
       }
       const bytes = Number(data.totalGzipBytes || pending.reduce((acc, i) => acc + i.gzipBytes, 0));
-      setLastSyncNotice(`Synced ${pending.length} item(s) • ${bytes}B GZIP`);
+      setLastSyncNotice(`Auto-synced ${pending.length} record(s) • ${bytes}B GZIP ✓`);
       channelRef.current?.postMessage({ type: 'refresh' });
       return { syncedCount: pending.length, totalGzipBytes: bytes };
     } catch {
-      setLastSyncNotice('Kept safely on phone — will retry when signal improves');
+      setLastSyncNotice('Kept safely on phone — will auto-sync when signal returns');
       return { syncedCount: 0, totalGzipBytes: 0 };
     } finally {
       setIsSyncing(false);
     }
   }, [persistOutbox, persistSnapshot]);
 
-  // Initial load from IndexedDB + server bootstrap + SSE + BroadcastChannel
+  // Initial load from IndexedDB + immediate boot outbox flush + SSE + BroadcastChannel + reconnect retry
   useEffect(() => {
     let mounted = true;
     (async () => {
@@ -264,19 +251,55 @@ export const GramCareProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       if (localSnap && localSnap.patients?.length > 0) {
         setSnapshot(localSnap);
       }
+      outboxRef.current = localBox;
       if (localBox.length > 0) {
         setOutbox(localBox);
       }
+      const browserOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
       if (localSession) {
-        setSession({
+        const bootedSession: SessionState = {
           ...localSession,
+          networkMode: browserOffline
+            ? 'Offline'
+            : localSession.networkMode === 'Offline'
+              ? 'Offline'
+              : localSession.networkMode,
           isAuthenticated: false,
           isLocked: false,
           activeRoute: 'login',
-        });
+        };
+        sessionRef.current = bootedSession;
+        setSession(bootedSession);
+      } else if (browserOffline) {
+        updateSession((s) => ({ ...s, networkMode: 'Offline' }));
+      }
+
+      if (!browserOffline && sessionRef.current.networkMode !== 'Offline' && localBox.length > 0) {
+        await flushOutboxNow();
       }
       await fetchServerBootstrap();
     })();
+
+    const retryTimer = window.setInterval(() => {
+      if (
+        outboxRef.current.length > 0 &&
+        sessionRef.current.networkMode !== 'Offline' &&
+        (typeof navigator === 'undefined' || navigator.onLine !== false)
+      ) {
+        void flushOutboxNow();
+      }
+    }, 8000);
+
+    const onVisibilityOrFocus = () => {
+      if (
+        document.visibilityState === 'visible' &&
+        outboxRef.current.length > 0 &&
+        sessionRef.current.networkMode !== 'Offline' &&
+        (typeof navigator === 'undefined' || navigator.onLine !== false)
+      ) {
+        void flushOutboxNow();
+      }
+    };
 
     if (typeof BroadcastChannel !== 'undefined') {
       const ch = new BroadcastChannel('gramcare-sync');
@@ -336,14 +359,19 @@ export const GramCareProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
     window.addEventListener('popstate', onPopState);
+    window.addEventListener('focus', onVisibilityOrFocus);
+    document.addEventListener('visibilitychange', onVisibilityOrFocus);
 
     return () => {
       mounted = false;
+      window.clearInterval(retryTimer);
       es?.close();
       channelRef.current?.close();
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
       window.removeEventListener('popstate', onPopState);
+      window.removeEventListener('focus', onVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', onVisibilityOrFocus);
     };
   }, [fetchServerBootstrap, flushOutboxNow, updateSession]);
 
@@ -506,8 +534,9 @@ export const GramCareProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         sex: input.sex,
         village: input.village.trim() || 'Rampur',
         phone: input.phone.trim() || '98260 00000',
-        workerName: session.userName || 'Sunita Devi',
-        workerPhone: '+91 98260-44112',
+        workerName:
+          existing?.workerName || (session.role === 'patient' ? 'Sunita Devi' : session.userName || 'Sunita Devi'),
+        workerPhone: existing?.workerPhone || '+91 98260-44112',
         riskLevel,
         chiefComplaint,
         symptoms: input.symptoms,
@@ -850,6 +879,26 @@ export const GramCareProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         carePlans: [nextPlan, ...otherPlans],
       });
 
+      const queueCarePlanOffline = async () => {
+        const key = `ob-plan-${patientId}`;
+        const filtered = outboxRef.current.filter((o) => o.id !== key);
+        persistOutbox([
+          {
+            id: key,
+            kind: 'care_plan',
+            patientId,
+            patientName,
+            summary: `Care Plan: ${referralStatus}`,
+            urgent: referralStatus === 'Send to District Hospital Now',
+            gzipBytes,
+            payload: nextPlan,
+            createdAt: new Date().toISOString(),
+          },
+          ...filtered,
+        ]);
+        setLastSyncNotice(`Care Plan saved offline (${gzipBytes}B GZIP)`);
+      };
+
       if (session.networkMode !== 'Offline') {
         try {
           const res = await fetch('/api/care-plans', {
@@ -863,13 +912,16 @@ export const GramCareProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             channelRef.current?.postMessage({ type: 'refresh' });
             return { ok: true, gzipBytes: data.gzipBytes || gzipBytes };
           }
+          await queueCarePlanOffline();
         } catch {
-          // saved locally
+          await queueCarePlanOffline();
         }
+      } else {
+        await queueCarePlanOffline();
       }
       return { ok: true, gzipBytes };
     },
-    [persistSnapshot, session.networkMode, snapshot],
+    [persistOutbox, persistSnapshot, session.networkMode, snapshot],
   );
 
   const toggleDoseAdherence = useCallback(

@@ -88,7 +88,26 @@ export const OfflineTriageScreen: React.FC<OfflineTriageScreenProps> = ({
       setPhotoSizeKb(targetPatient.photoSizeKb);
       setVoiceDuration(targetPatient.voiceDuration);
       setVoiceAudioUrl(targetPatient.voiceAudioUrl);
+      setSaveFeedback(null);
+      setSavedPatientId(null);
       setStep(2);
+    } else if (!isPatientScope && mode === 'new') {
+      setName('');
+      setAge('35');
+      setSex('F');
+      setVillage('Rampur');
+      setPhone('');
+      setSymptoms(['fever']);
+      setBodyPart('Head / Neck');
+      setVitals({ bpSys: 124, bpDia: 82, temp: 100.4, spo2: 97, hr: 88 });
+      setExtraNote('');
+      setPhotoDataUrl('');
+      setPhotoSizeKb(0);
+      setVoiceDuration('0:00');
+      setVoiceAudioUrl('');
+      setSaveFeedback(null);
+      setSavedPatientId(null);
+      setStep(1);
     }
   }, [isPatientScope, mode, targetPatient]);
 

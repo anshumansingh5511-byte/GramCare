@@ -464,6 +464,10 @@ export function createApp({ dbPath } = {}) {
         } else if (item.kind === 'adherence' && item.payload) {
           db.updateAdherence(item.payload.patientId, item.payload.medicineId, item.payload.taken);
           results.push({ id: item.id, status: 'synced' });
+        } else if (item.kind === 'care_plan' && item.payload) {
+          const cp = item.payload;
+          db.upsertCarePlan(cp, cp.nextCheckLabel || 'Next Check: 3 Days', cp.englishScript || '', cp.hindiScript || '');
+          results.push({ id: item.id, status: 'synced' });
         }
       }
       const totalGzipBytes = zlib.gzipSync(Buffer.from(JSON.stringify(items), 'utf8')).length;
@@ -473,15 +477,18 @@ export function createApp({ dbPath } = {}) {
     for (const item of items) {
       if (item.kind === 'triage' && item.payload) {
         const p = item.payload;
+        const riskLevel = p.riskLevel || computeClinicalRisk(p);
         const existing = db.prepare('SELECT id FROM patients WHERE id = ?').get(p.id);
         if (existing) {
           db.prepare(`
             UPDATE patients SET
               name = ?, age = ?, sex = ?, village = ?, phone = ?,
               risk_level = ?, chief_complaint = ?, symptoms_json = ?, body_part = ?,
-              vitals_json = ?, extra_note = ?, photo_data_url = ?, photo_size_kb = ?,
-              voice_duration = ?, voice_audio_url = ?, sync_status = 'synced',
-              version = version + 1, updated_at = ?
+              vitals_json = ?, extra_note = ?, started_ago = 'Synced from phone',
+              photo_data_url = ?, photo_size_kb = ?,
+              voice_duration = ?, voice_audio_url = ?,
+              voice_transcript_en = ?, voice_transcript_hi = ?,
+              sync_status = 'synced', version = version + 1, updated_at = ?
             WHERE id = ?
           `).run(
             p.name,
@@ -489,7 +496,7 @@ export function createApp({ dbPath } = {}) {
             p.sex,
             p.village,
             p.phone,
-            p.riskLevel || computeClinicalRisk(p),
+            riskLevel,
             p.chiefComplaint,
             JSON.stringify(p.symptoms || []),
             p.bodyPart || 'Head / Neck',
@@ -499,6 +506,8 @@ export function createApp({ dbPath } = {}) {
             Number(p.photoSizeKb || 0),
             p.voiceDuration || '0:00',
             p.voiceAudioUrl || '',
+            p.voiceTranscriptEn || p.chiefComplaint,
+            p.voiceTranscriptHi || p.chiefComplaint,
             now,
             p.id,
           );
@@ -521,7 +530,7 @@ export function createApp({ dbPath } = {}) {
             p.phone,
             p.workerName || 'Sunita Devi',
             p.workerPhone || '+91 98260-44112',
-            p.riskLevel || computeClinicalRisk(p),
+            riskLevel,
             p.chiefComplaint,
             JSON.stringify(p.symptoms || []),
             p.bodyPart || 'Head / Neck',
@@ -539,6 +548,22 @@ export function createApp({ dbPath } = {}) {
             now,
           );
         }
+        const v = p.vitals || { bpSys: 120, bpDia: 80, temp: 98.6, spo2: 98, hr: 76 };
+        const visitId = `v-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+        db.prepare(`
+          INSERT INTO visits (id, patient_id, title, summary, vitals_summary, worker_name, risk_level, display_date, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `).run(
+          visitId,
+          p.id,
+          'Offline Field Triage (Auto-Synced)',
+          p.chiefComplaint,
+          `BP ${v.bpSys}/${v.bpDia} • Temp ${v.temp}°F • SpO2 ${v.spo2}%`,
+          p.workerName || 'Sunita Devi',
+          riskLevel,
+          'Synced from phone',
+          p.updatedAt || now,
+        );
         results.push({ id: item.id, status: 'synced' });
       } else if (item.kind === 'message' && item.payload) {
         const m = item.payload;
@@ -575,6 +600,42 @@ export function createApp({ dbPath } = {}) {
             patientId,
           );
         }
+        results.push({ id: item.id, status: 'synced' });
+      } else if (item.kind === 'care_plan' && item.payload) {
+        const cp = item.payload;
+        const existing = db.prepare('SELECT adherence_json FROM care_plans WHERE patient_id = ?').get(cp.patientId);
+        const adherenceJson = existing ? existing.adherence_json : JSON.stringify(cp.adherence || {});
+        db.prepare(`
+          INSERT INTO care_plans (
+            patient_id, doctor_name, instructions_chw, referral_status, audio_enabled,
+            hindi_script, english_script, medicines_json, adherence_json,
+            sent_to_doctor, doctor_replied, next_check_label, updated_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1, ?, ?)
+          ON CONFLICT(patient_id) DO UPDATE SET
+            doctor_name = excluded.doctor_name,
+            instructions_chw = excluded.instructions_chw,
+            referral_status = excluded.referral_status,
+            audio_enabled = excluded.audio_enabled,
+            hindi_script = excluded.hindi_script,
+            english_script = excluded.english_script,
+            medicines_json = excluded.medicines_json,
+            sent_to_doctor = 1,
+            doctor_replied = 1,
+            next_check_label = excluded.next_check_label,
+            updated_at = excluded.updated_at
+        `).run(
+          cp.patientId,
+          cp.doctorName || 'Dr. Ananya Verma',
+          cp.instructionsChw || '',
+          cp.referralStatus || 'Check Again in 3 Days',
+          cp.audioEnabled === false ? 0 : 1,
+          cp.hindiScript || '',
+          cp.englishScript || '',
+          JSON.stringify(cp.medicines || []),
+          adherenceJson,
+          cp.nextCheckLabel || 'Next Check: 3 Days',
+          now,
+        );
         results.push({ id: item.id, status: 'synced' });
       }
     }
